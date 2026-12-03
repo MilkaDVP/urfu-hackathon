@@ -26,3 +26,17 @@ python -c "from pathlib import Path as P; assert P('outputs/mdi.csv').read_bytes
 ## Данные
 
 Janosi, Steinbrunn, Pfisterer, Detrano (1989), Heart Disease, UCI, CC BY 4.0. [Карточка и лицензия](https://doi.org/10.24432/C52P4X). Загрузчик проверяет SHA-256 и кеширует processed.cleveland.data в data/. Ожидаются 303 строки, 13 входных полей и метка num. Знак вопроса означает пропуск. Для офлайн-запуска заранее поместите файл в кеш. Если сервер UCI недоступен, [копия файла](https://github.com/lanpa/tensorboardX/blob/master/examples/processed.cleveland.data) проходит ту же проверку контрольной суммы.
+
+## Ноутбук для доклада на экваторе
+
+[Ноутбук команды](notebooks/heart-disease/heart_disease_importance_baseline.ipynb) использует 920 строк четырёх центров UCI. Условия и числа этого эксперимента приведены в самом ноутбуке. Подготовленные таблицы лежат рядом в datasets. Источник данных — [UCI Heart Disease, CC BY 4.0](https://doi.org/10.24432/C52P4X). Таблицы datasets/mice сохранены для справки. Рабочая импутация строится заново после разбиения.
+
+Из корня репозитория в окружении Python 3.12:
+
+```sh
+cd notebooks/heart-disease
+python -m pip install -r requirements.txt
+jupyter nbconvert --to notebook --execute heart_disease_importance_baseline.ipynb --output /tmp/heart-disease-checked.ipynb --ExecutePreprocessor.timeout=900
+```
+
+[План выступления](notebooks/heart-disease/DEFENSE.md). Повторные запуски на проверенных версиях дали одинаковые числовые таблицы. Первоначально сохранённый вывод архива отличался. В репозитории сохранён заново выполненный ноутбук и версии окружения.
