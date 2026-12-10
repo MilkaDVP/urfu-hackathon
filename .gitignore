@@ -3,3 +3,6 @@ data/
 outputs/
 __pycache__/
 .ipynb_checkpoints/
+
+# Презентация: не игнорировать встроенные CSV-данные исследования
+!presentation/src/data/
