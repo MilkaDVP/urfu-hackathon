@@ -10,9 +10,13 @@ import './theme.css'
 const repo='https://github.com/MilkaDVP/urfu-hackathon'
 const src=repo+'/tree/feature/interactive-research-presentation/presentation'
 const uci='https://archive.ics.uci.edu/dataset/45/heart+disease'
-const code=qr(0,'M')
-code.addData('https://milkadvp.github.io/urfu-hackathon/#lab');code.make()
-const qrUrl=code.createDataURL(7,28)
+const labUrl='https://milkadvp.github.io/urfu-hackathon/#lab'
+const links=[[labUrl,'Сайт · анализатор'],[repo,'GitHub · код проекта']].map(([href,label])=>{
+ const code=qr(0,'M')
+ code.addData(href)
+ code.make()
+ return {href,label,image:code.createDataURL(10,40)}
+})
 const fmt=(n,d=1)=>n.toLocaleString('ru-RU',{maximumFractionDigits:d})
 function Bars({names,values,format=fmt}){
  return <div className="bars">{values.map((v,i)=><div key={i}><span>{names[i]}</span><div><i style={{width:100*v/Math.max(...values)+'%'}}/><b>{format(v)}</b></div></div>)}</div>
@@ -54,8 +58,9 @@ function slides(open){
  'Дарья координирует команду. Герберт работал с моделью и публикацией, Александр подготовил данные и расчёты. Валерия отвечает за визуализацию, Ксения за интерактивную презентацию и проверку решения. Наш ментор — Дмитрий Ефимов.'],
  ['От ноутбука до сайта',<><Steps rows={[['5 декабря','Прототип на 303 записях Кливленда.'],['15 декабря','Все четыре центра. Загрузка CSV и автотесты.'],['До 19 декабря','Тест с пользователями и репетиция защиты.']]}/><p><a href={repo+'/issues/12'}>#12 · Тестирование</a>　<a href={repo+'/issues/15'}>#15 · Защита</a>　<a href={src}>Код и тесты ↗</a></p></>,
  'В GitHub есть история изменений и задачи. В документации связали сценарии с тестами. Перед финалом приоритет у проверки понятности с пятью представителями аудитории и устранения ошибок, которые они найдут.'],
- ['Можно ли исключить давление?',<div className="end"><div><h3>Одного рейтинга недостаточно.</h3><p>Сравните модели с давлением и без него на новых данных. Проверьте, сколько случаев заболевания пропускает каждая.</p><button className="primary" onClick={open}>Проверить свою таблицу</button><p><a href={repo}>GitHub</a>　<a href={repo+'/tree/main/notebooks/heart-disease/results'}>Результаты исследования</a></p></div><img src={qrUrl} alt="QR-код анализатора"/></div>,
- 'Четырнадцать из восемнадцати — это сравнения рейтингов. По ним нельзя судить о числе ошибочных диагнозов. Практическая польза нашей работы в том, что аналитик видит повод перепроверить решение до исключения показателя. Следующий шаг — обучить модели с давлением и без него и на независимых данных сравнить пропуски заболеваний и ложные тревоги. Эту клиническую проверку мы пока не проводили.']
+ ['Можно ли исключить давление?',<div className="end"><div><h3>Одного рейтинга недостаточно.</h3><p>Сравните модели с давлением и без него на новых данных. Проверьте, сколько случаев заболевания пропускает каждая.</p><p><a href={repo+'/tree/main/notebooks/heart-disease/results'}>Результаты исследования ↗</a></p></div>
+ <div className="qrLinks">{links.map(({href,label,image})=><a key={href} href={href} onClick={href===labUrl?e=>{e.preventDefault();open()}:undefined}><img src={image} alt={'QR-код · '+label}/><span>{label} ↗</span></a>)}</div></div>,
+ 'Четырнадцать из восемнадцати — это сравнения рейтингов. По ним нельзя судить о числе ошибочных диагнозов. Практическая польза нашей работы в том, что аналитик видит повод перепроверить решение до исключения показателя. Следующий шаг — обучить модели с давлением и без него и на независимых данных сравнить пропуски заболеваний и ложные тревоги. Такую проверку мы пока не проводили. По левому QR-коду можно проверить свою таблицу, по правому — открыть код и расчёты на GitHub.']
  ]
 }
 const num=n=>String(n).padStart(2,'0')

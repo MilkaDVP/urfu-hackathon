@@ -112,7 +112,7 @@ article[data-n="3"] tbody tr:last-child td{color:var(--blue)}
 article .primary{font:500 .85em var(--mono);padding:.85em 1.2em;margin-top:1.5em;display:inline-block}
 .actions .primary{font-size:1em;margin:0}
 .end{width:100%;gap:5vw}
-.end img{width:25%;image-rendering:pixelated;filter:sepia(.33)}
+
 .end h3{max-width:26ch}
 aside{position:fixed;bottom:70px;right:4%;font-size:.96em;z-index:4;width:min(35em,92%);max-height:70vh;overflow:auto;box-shadow:0 1em 4em #0005}
 .overlay{position:fixed;inset:0;background:#101923ac;z-index:8;display:grid;place-items:center}
@@ -147,7 +147,7 @@ th,td{padding:.7em .25em}
 .steps{margin:1em 0}
 .steps b{float:left;font-size:1.3em;margin:0 .6em 0 0}
 .steps>div{padding-top:.6em}
-.end{flex-direction:column;align-items:flex-start}.end img{width:46%}
+.end{flex-direction:column;align-items:flex-start}
 
 
 .hook .rank-row{padding-left:0;gap:4px}
@@ -228,3 +228,10 @@ footer>span,footer>button{white-space:nowrap;flex-shrink:0}
 .chapter>.urfu{margin-bottom:1em}
 .hero h1{font-size:clamp(34px,min(4.05vw,7.05vh),78px)}
 @media(max-width:490px){.signature{font-size:.65em}.chapter>.urfu{height:36px}}
+
+.qrLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;flex:0 0 52%}
+.qrLinks a{background:var(--paper);display:grid;justify-items:center;gap:.85em;font:500 clamp(13px,1.22vw,22px) var(--mono);text-decoration:none;text-align:center}
+.qrLinks a:hover span{text-decoration:underline}
+.qrLinks img{width:100%;max-width:37vh;image-rendering:pixelated;mix-blend-mode:multiply}
+.night .qrLinks img{mix-blend-mode:normal;filter:sepia(.28) hue-rotate(135deg)}
+@media(max-width:900px){.qrLinks{flex:auto;width:100%;gap:4vw}.qrLinks a{font-size:clamp(12px,2.4vw,16px)}}
