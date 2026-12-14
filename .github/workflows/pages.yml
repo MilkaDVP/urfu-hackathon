@@ -29,10 +29,18 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
+          cache-dependency-path: presentation/package-lock.json
 
       - name: Install dependencies
         run: npm ci
         working-directory: presentation
+
+      - name: Verify published research and browser model
+        working-directory: presentation
+        run: |
+          npm run study
+          git diff --exit-code -- src/final/study.json
+          npm test
 
       - name: Build production
         run: npm run build
@@ -44,5 +52,6 @@ jobs:
           path: presentation/dist
 
       - name: Deploy to GitHub Pages
+        if: github.event_name == 'workflow_dispatch'
         id: deployment
         uses: actions/deploy-pages@v4
