@@ -37,3 +37,18 @@ test('invalid input, missing data and two-class requirement',()=>{
 test('spreadsheet formulas escaped on export',()=>{
  assert.ok(csv([{name:'=1+1',mdi:1,oob:0,pi:0}]).includes("'=1+1"))
 })
+test('the opening chart and all 54 combinations use paired scores',()=>{
+ assert.deepEqual(study.hook.map(rows=>rows.find(r=>r.feature==='noise').rank),[13,11,8])
+ const cells={}
+ for(const s of study.runs){
+  const key=[s.type,s.method,s.K,s.rho].join('/')
+  if(!cells[key])cells[key]=[]
+  cells[key].push(s)
+ }
+ assert.equal(Object.keys(cells).length,54)
+ for(const rows of Object.values(cells)){
+  assert.equal(rows.length,6)
+  assert.equal(new Set(rows.map(r=>r.seed)).size,6)
+ }
+ assert.equal(cells['clinical/Permutation/2/0.95'].filter(s=>s.noise_rank<s.rank).length,2)
+})

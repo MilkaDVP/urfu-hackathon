@@ -23,5 +23,17 @@ const wins=['clinical','controlled'].map(type=>['Permutation','MDI','MDI-OOB'].m
 }))
 const auc=avg(read('results/clinical_baseline').map(s=>s.auc))
 const demo=Papa.unparse(raw.map(r=>({'Возраст':r.age,'Давление':r.trestbps,'Пульс':r.thalach,'Сдвиг ST':r.oldpeak,'Болезнь':r.target})))
-writeFileSync('src/final/study.json',JSON.stringify({centers,noise,maps,pair,wins,auc,demo}))
-console.log({noise,maps,pair,wins,auc})
+// Keep each pair from the same split together. Lower rank means higher importance.
+const runs=[scores,read('results/controlled_scores')].flatMap((all,t)=>{
+ const target=t?'signal':'thalach'
+ return all.filter(r=>r.feature===target).map(row=>{
+   const other=all.find(s=>s.feature==='noise'&&s.seed===row.seed&&s.K===row.K&&s.rho===row.rho&&s.method===row.method)
+   assert.ok(other)
+   return {type:t?'controlled':'clinical',method:row.method,K:row.K,rho:row.rho,seed:row.seed,feature:target,rank:row.rank,noise_rank:other.rank}
+ })
+})
+assert.equal(runs.length,324)
+const hook=K.map(k=>scores.filter(s=>s.seed===241&&s.K===k&&s.rho===0&&s.method==='MDI'))
+const example=raw[0]
+const record=['age','sex','cp','trestbps','chol','fbs','restecg','thalach','exang','oldpeak','slope','ca','thal'].map(n=>example[n])
+writeFileSync('src/final/study.json',JSON.stringify({centers,noise,maps,pair,wins,auc,demo,hook,runs,record}))
