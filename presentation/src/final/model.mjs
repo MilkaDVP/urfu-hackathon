@@ -13,11 +13,33 @@ export function inspect({rows,names}){
   return names.map((name,j)=>{
     const col=rows.map(r=>r[j]).filter(x=>!missing(x))
     const count=new Set(col).size
-    return {name,binary:count===2&&col.length===rows.length,usable:count>1&&col.every(x=>Number.isFinite(numeric(x))&&Math.abs(numeric(x))<1e15)}
+    return {name,binary:count===2&&col.length===rows.length,usable:count>1&&new Set(col.map(numeric)).size>1&&col.every(x=>Number.isFinite(numeric(x))&&Math.abs(numeric(x))<1e15)}
   })
 }
 const mean=a=>a.reduce((s,n)=>s+n,0)/a.length
-export function fit({names,rows},target,features,trees=36,K=16){
+function correlation(x,y){
+  if(x.length<2)return null
+  const mx=mean(x),my=mean(y)
+  let xx=0,yy=0,xy=0
+  for(let i=0;i<x.length;i++){
+    const u=x[i]-mx,v=y[i]-my
+    xx+=u*u;yy+=v*v;xy+=u*v
+  }
+  return xx&&yy?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):null
+}
+// Descriptive view: use observed pairs only. No target, imputation or added controls.
+export function associations({rows,names},features){
+ const pairs=[]
+ for(let a=0;a<features.length;a++)for(let b=a+1;b<features.length;b++){
+  const i=features[a],j=features[b],x=[],y=[]
+  for(const row of rows)if(!missing(row[i])&&!missing(row[j])){
+   x.push(numeric(row[i]));y.push(numeric(row[j]))
+  }
+  pairs.push({i,j,a:names[i],b:names[j],r:correlation(x,y),n:x.length})
+ }
+ return pairs.sort((a,b)=>(b.r===null?-1:Math.abs(b.r))-(a.r===null?-1:Math.abs(a.r)))
+}
+export function fit({names,rows},target,features,trees=36,K=16,copy=null){
   const cols=inspect({names,rows})
   if(!cols[target]?.binary) throw Error('Выберите цель с двумя классами без пропусков.')
   if(!features.length||features.length>20||features.some(j=>j===target||!cols[j]?.usable))throw Error('Выберите от 1 до 20 числовых признаков.')
@@ -41,6 +63,19 @@ export function fit({names,rows},target,features,trees=36,K=16){
     return rows.map(r=>missing(r[j])?v[Math.floor(v.length/2)]:numeric(r[j]))
   })
   X.push(ids.map(()=>K?Math.floor(rand()*K):rand()))
+  const source=copy?features.indexOf(copy.column):-1
+  if(copy){
+    if(source<0||![0,.5,.95].includes(copy.rho))throw Error('Выберите исходный числовой признак и уровень связи.')
+    const x=X[source],mu=mean(train.map(i=>x[i]))
+    const sd=Math.sqrt(mean(train.map(i=>(x[i]-mu)**2)))
+    if(!sd)throw Error('В обучающей части все значения одинаковы. Выберите другой признак для копии.')
+    const rho=copy.rho
+    // Identical Gaussian draws across conditions, standardized from training rows only.
+    X.push(ids.map(i=>{
+      const z=Math.sqrt(-2*Math.log(1-rand()))*Math.cos(2*Math.PI*rand())
+      return rho*((x[i]-mu)/sd)+Math.sqrt(1-rho*rho)*z
+    }))
+  }
   const indices=X.map((_,j)=>j),gain=indices.map(()=>0),oob=gain.slice()
   const impurity=p=>2*p*(1-p)
   function grow(a,depth){
@@ -66,6 +101,8 @@ export function fit({names,rows},target,features,trees=36,K=16){
   }
   const forest=[]
   for(let b=0;b<trees;b++){
+    // Paired experiment: a change in tree shape must not change later bootstrap draws.
+    if(copy)seed=0x9e3779b9+Math.imul(b,0x85ebca6b)
     const sample=train.map(()=>train[Math.floor(rand()*train.length)]),used=new Set(sample),root=grow(sample,0)
     forest.push(root)
     const hold=train.filter(i=>!used.has(i))
@@ -88,11 +125,17 @@ export function fit({names,rows},target,features,trees=36,K=16){
       return (sum/trees-y[i])**2
     }))
   }
+  if(copy)seed=0x71a10f21
   const base=loss(),orders=Array.from({length:6},()=>shuffle(test))
   const pi=g=>mean(orders.map(a=>loss(g,a)))-base
   const total=gain.reduce((a,b)=>a+b,0)
   if(!total) throw Error('Лес не нашёл разбиений. Попробуйте другие признаки.')
-  const scores=indices.map(j=>({j,name:features[j]==null?'Контрольный шум':names[features[j]],mdi:gain[j]/total,oob:oob[j],pi:pi([j])}))
+  const scores=indices.map(j=>({j,name:j===features.length?'Контрольный шум':j>features.length?'Копия · '+names[copy.column]:names[features[j]],mdi:gain[j]/total,oob:oob[j],pi:pi([j])}))
+  if(copy){
+    const j=X.length-1
+    const observed=correlation(test.map(i=>X[source][i]),test.map(i=>X[j][i]))
+    return {rho:copy.rho,observed,scores,source,base,n:test.length,joint:pi([source,j])}
+  }
   let pair
   for(let a=0;a<features.length;a++)for(let b=0;b<a;b++){
     const centered=j=>{const avg=mean(train.map(i=>X[j][i]));return train.map(i=>X[j][i]-avg)}
@@ -105,4 +148,11 @@ export function fit({names,rows},target,features,trees=36,K=16){
 }
 export function csv(scores){
  return Papa.unparse(scores.map(({name,mdi,oob,pi})=>({'Признак':name,MDI:mdi,'MDI-OOB':oob,PI:pi})),{escapeFormulae:true})
+}
+
+export function experiment({data,target,features,trees,K},column){
+ return [0,.5,.95].map(rho=>fit(data,target,features,trees,K,{column,rho}))
+}
+export function place(scores,j,k){
+ return 1+scores.filter(s=>s[k]>scores[j][k]).length
 }

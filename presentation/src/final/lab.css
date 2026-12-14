@@ -84,3 +84,66 @@ dialog header{max-width:1480px;margin:auto;padding:1em 0;border-bottom:1px solid
  .lab{margin-top:3.5vh}
  .labLinks{margin:1em 0}
 }
+.labTabs{display:flex;flex-wrap:wrap;font:500 .92em var(--mono);gap:.45em;margin-bottom:1.35em}
+.labTabs button{padding:.55em .85em}
+.lab h2{font-size:clamp(34px,3.55vw,60px)}
+.lab .copySetup{border-top:1px solid var(--line);margin-top:1.1em}
+.lab .copySetup h3{margin-top:.95em}
+.copySetup button{width:100%;margin-top:.55em;color:var(--blue);font:500 .94em var(--mono);border-color:var(--blue)}
+.lab [role=status]{padding:.7em 0;color:var(--accent)}
+.lab fieldset h3{margin-top:.95em}
+.lab .params{margin:.85em 0}
+.lab section{scroll-margin:1.5em}
+.relLine,.lossLine{display:grid;align-items:center;gap:1em;font-size:.95em}
+.relLine{grid-template-columns:34% 1fr 4em 4em;padding:.76em 0;border-bottom:1px solid var(--line)}
+.relLine:last-child{border:0}
+.relLine span:nth-child(n+3){text-align:right;font-family:var(--mono)}
+.relHead{font:500 .86em var(--mono);color:var(--soft)}
+.relHead div{display:flex;justify-content:space-between}
+.axis,.lossLine div{background:color-mix(in srgb,var(--soft) 13%,transparent);position:relative;height:.77em}
+.axis:after{content:'';position:absolute;left:50%;width:1px;top:-.25em;bottom:-.25em;background:#b8cbd7}
+.axis i,.lossLine i{height:100%;display:block;position:absolute}
+.lab .explain{font-size:.92em;line-height:1.46}
+.lab .copyPanel{padding-block:1em}
+.copyPanel th,.copyPanel td{width:25%}
+.lab .copyPanel table :is(td,th){padding:.43em .15em;text-align:center}
+.lab .copyPanel table :is(td,th):first-child{text-align:left}
+.copyPanel .selected{color:var(--teal);background:#55d6c215}
+.copyPanel button{padding:.35em .62em}
+.observed{color:var(--coral);font-size:.93em;margin-top:.7em}
+.lossLine{grid-template-columns:7em 1fr 5em;margin:.55em 0}
+.lossLine b{text-align:right;font:500 .96em var(--mono)}
+@media(max-width:1100px){.labTabs button{padding:.55em .6em}}
+@media(max-width:560px){
+ .labTabs{display:grid;grid-template-columns:1fr 1fr}
+ .relLine{gap:.4em;font-size:.85em;grid-template-columns:33% 1fr 3.5em 3.3em}
+ .copyPanel button{padding:.5em .3em}
+ .lab .copyPanel table{font-size:.84em}
+ .labBrand .urfu{height:2.1em}
+}
+.labTitle button{display:none}
+.lossLine .origin{position:absolute;height:140%;top:-20%;width:1px;background:var(--soft)}
+.lab fieldset{scroll-margin:1.2em}
+@media(min-width:901px) and (max-height:800px){
+ dialog header{padding:.65em 0}
+ .lab{margin-top:1.25em}
+ .lab .kicker{margin-bottom:1em}
+ .lab .copySetup{margin-top:.85em}
+ .lab fieldset h3{margin-top:.8em}
+ .lab section p{margin:.65em 0 .85em}
+ .labTabs{margin-bottom:1em}
+ .lab .relations{padding-block:.65em}
+ .lab .copyPanel{padding-block:.75em}
+ .labLinks{margin:.8em 0}
+}
+@media(max-width:900px){
+ .labTitle{display:flex;align-items:center;justify-content:space-between;gap:.45em;margin-bottom:1em}
+ .labTitle .kicker{margin:0;font-size:.73em}
+ .labTitle .kicker:after{display:none}
+ .labTitle button{display:block;white-space:nowrap;font-size:.82em}
+}
+.lab .selectAll{font-size:.87em;color:var(--blue);text-decoration:underline;text-underline-offset:.2em;border:none;padding:.2em 0;margin-bottom:.6em}
+@media(min-width:901px){
+ .lab .relations{max-height:52vh;overflow-y:auto}
+ .lab .relHead{position:sticky;top:-1.25em;z-index:1;background:var(--panel)}
+}

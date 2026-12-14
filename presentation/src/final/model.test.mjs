@@ -56,3 +56,34 @@ test('the opening chart and all 54 combinations use paired scores',()=>{
 test('paired noise vs resting pressure ranks for MDI, MDI-OOB and PI',()=>{
  assert.deepEqual(study.pressure,[[0,0,14],[3,2,3],[2,4,4]])
 })
+
+import {associations,experiment,place} from './model.mjs'
+test('Pearson correlations use observed pairs, including weak and negative links',()=>{
+ const pairs=associations(example,[0,1,2,3])
+ assert.equal(pairs.length,6)
+ assert.equal(pairs[0].n,865)
+ assert.equal(pairs[0].r.toFixed(3),'-0.366')
+ assert.deepEqual(associations(example,[0]),[])
+ const sparse=parse('x;y\n'+Array.from({length:50},(_,i)=>[i,i===2?'?':-i].join(';')).join('\n'))
+ const [p]=associations(sparse,[0,1])
+ assert.equal(p.r,-1)
+ assert.equal(p.n,49)
+ assert.equal(associations({names:['a','b'],rows:[['2','1'],['2','3']]},[0,1])[0].r,null)
+})
+test('paired copy experiments match the demo, preserve the noise and export joint scores',()=>{
+ const cfg={data:example,target:4,features:[0,1,2,3],trees:36,K:16}
+ const runs=experiment(cfg,2)
+ assert.deepEqual(runs.map(s=>s.rho),[0,.5,.95])
+ assert.deepEqual(runs.map(s=>place(s.scores,s.source,'oob')),[1,1,3])
+ assert.deepEqual(runs.map(s=>place(s.scores,s.source,'pi')),[2,2,2])
+ for(const s of runs){
+  assert.ok(Math.abs(s.observed-s.rho)<.12)
+  assert.equal(s.n,276)
+  assert.equal(s.scores[4].name,'Контрольный шум')
+  assert.equal(s.scores[5].name,'Копия · Пульс')
+  assert.ok(Number.isFinite(s.joint))
+ }
+ assert.ok(runs[2].joint>runs[2].scores[2].pi)
+ assert.deepEqual(fit(example,4,cfg.features,36,16,{column:2,rho:.5}),runs[1])
+ assert.throws(()=>experiment(cfg,4))
+})
