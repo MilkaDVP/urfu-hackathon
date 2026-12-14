@@ -1,4 +1,4 @@
-name: Deploy interactive presentation to GitHub Pages
+name: Check interactive presentation and build Pages artifact
 
 on:
   push:
@@ -11,14 +11,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "presentation-checks"
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -51,7 +50,14 @@ jobs:
         with:
           path: presentation/dist
 
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
-        if: github.event_name == 'workflow_dispatch'
         id: deployment
         uses: actions/deploy-pages@v4
