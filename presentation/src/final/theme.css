@@ -240,3 +240,14 @@ footer>span,footer>button{white-space:nowrap;flex-shrink:0}
  .present .hero h1{font-size:clamp(31px,7vw,46px)}
  .present article{padding-block:3vh}
 }
+.finding .big{margin:0 0 .36em;font-size:4.9em}
+.finding .big small{font-size:.52em}
+.finding h3{font-size:1.13em;line-height:1.36}
+.pressureRow{display:grid;grid-template-columns:26% 1fr 21%;gap:.5em;align-items:center;font:500 .92em var(--mono);padding:.92em 0}
+.pressureRow>div{display:grid;grid-template-columns:repeat(18,1fr);gap:3px}
+.pressureRow i{height:1.45em;background:#435565}
+.pressureRow i.above{background:var(--coral)}
+.pressureRow b{text-align:right;font-weight:500;color:var(--coral)}
+.finding .instrument p{font-size:.84em;border-top:1px solid var(--line);padding-top:1em}
+.end p{max-width:48ch}
+@media(max-width:490px){.pressureRow{font-size:.82em}.pressureRow>div{gap:2px}}

@@ -99,9 +99,20 @@ export function Map(){
  </div></>
 }
 export function Compare(){
- return <div className="split"><div>
- <p>В скольких повторах связь с копией сильнее меняла место пульса, чем число значений шума?</p>
- <p>По PI — в пяти из шести. Остальные методы такого перевеса не показали.</p></div>
- <div className="instrument compare"><div className="caption">Повторы · сильнее влияние связи</div>
- {['PI','MDI','MDI-OOB'].map((m,i)=><div key={m}><span>{m}</span><div className="dots">{Array.from({length:6},(_,j)=><i key={j} className={j<d.wins[0][i]?'on':''}/>)}</div><b>{d.wins[0][i]}/6</b></div>)}</div></div>
+ const count=d.pressure[0][2]
+ return <div className="split finding">
+  <div><div className="big">{count} <small>из 18</small></div>
+  <h3>Столько раз MDI поставил случайные числа выше давления в покое.</h3>
+  <p>При двух значениях шума такого не было ни разу.</p></div>
+  <div className="instrument">
+   <div className="caption">Непрерывный шум выше давления</div>
+   {['MDI','MDI-OOB','PI'].map((m,i)=>{
+    const n=d.pressure[i][2]
+    return <div className="pressureRow" key={m}>
+     <span>{m}</span><div aria-hidden="true">{Array.from({length:18},(_,j)=><i key={j} className={j<n?'above':''}/>)}</div><b>{n}/18</b>
+    </div>
+   })}
+   <p>6 разбиений данных × 3 уровня связи пульса с копией</p>
+  </div>
+ </div>
 }

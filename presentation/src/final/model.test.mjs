@@ -52,3 +52,7 @@ test('the opening chart and all 54 combinations use paired scores',()=>{
  }
  assert.equal(cells['clinical/Permutation/2/0.95'].filter(s=>s.noise_rank<s.rank).length,2)
 })
+
+test('paired noise vs resting pressure ranks for MDI, MDI-OOB and PI',()=>{
+ assert.deepEqual(study.pressure,[[0,0,14],[3,2,3],[2,4,4]])
+})

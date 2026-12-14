@@ -33,7 +33,23 @@ const runs=[scores,read('results/controlled_scores')].flatMap((all,t)=>{
  })
 })
 assert.equal(runs.length,324)
+// Secondary analysis: compare noise and resting blood pressure within each fitted model.
+// 18 paired comparisons per method and noise level, reusing six splits across three rho values.
+const pressure=['MDI','MDI-OOB','Permutation'].map(method=>K.map(k=>{
+ const results=scores.filter(s=>s.method===method&&s.K===k)
+ const flags=rho.flatMap(r=>{
+  const rows=results.filter(s=>s.rho===r&&s.feature==='trestbps')
+  assert.equal(new Set(rows.map(s=>s.seed)).size,6)
+  return rows.map(({seed,rank})=>{
+   const noise=results.find(s=>s.feature==='noise'&&s.seed===seed&&s.rho===r)
+   assert.ok(noise&&Number.isFinite(noise.rank)&&Number.isFinite(rank))
+   return noise.rank<rank
+  })
+ })
+ assert.equal(flags.length,18)
+ return flags.filter(Boolean).length
+}))
 const hook=K.map(k=>scores.filter(s=>s.seed===241&&s.K===k&&s.rho===0&&s.method==='MDI'))
 const example=raw[0]
 const record=['age','sex','cp','trestbps','chol','fbs','restecg','thalach','exang','oldpeak','slope','ca','thal'].map(n=>example[n])
-writeFileSync('src/final/study.json',JSON.stringify({centers,noise,maps,pair,wins,auc,demo,hook,runs,record}))
+writeFileSync('src/final/study.json',JSON.stringify({centers,noise,maps,pair,wins,auc,demo,hook,runs,record,pressure}))
