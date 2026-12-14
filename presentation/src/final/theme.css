@@ -74,7 +74,7 @@ article[data-n="3"] tbody tr:last-child td{color:var(--blue)}
 .bars i{height:1.15em;background:var(--blue);flex-shrink:0;animation:grow .8s ease both;transform-origin:left}
 @keyframes grow{from{transform:scaleX(0)}}
 .instrument .bars>div{grid-template-columns:35% 42%;font-size:.9em}
-article[data-n="7"] .bars i,article[data-n="9"] .bars>div:last-child i{background:var(--coral)}
+
 .cells{display:grid;grid-template-columns:repeat(2,1fr);gap:.6em}
 .cells>div{border-left:2px solid var(--line);padding-left:.6em}
 .cells small{font-size:.76em;color:var(--soft)}
@@ -190,9 +190,9 @@ dialog{font-size:16px;padding:1em}
 }
 @media(max-width:490px){.progress{gap:.15em;margin:0}.tools{width:100%}.tools button{flex:auto}.quote .kicker{font-size:.42em}.runs span{padding:.42em .22em}.tabs button{padding:.55em .4em}.hook{padding:.8em}.rehearse{font-size:12px}}
 @media(min-width:901px){
- article:is([data-n="6"],[data-n="8"]) h1{margin-bottom:.46em}
- article:is([data-n="6"],[data-n="8"]) .kicker{margin-bottom:.8em}
- article:is([data-n="6"],[data-n="8"]) .instrument{padding:1em 1.25em}
+ article:is([data-n="6"],[data-n="7"]) h1{margin-bottom:.46em}
+ article:is([data-n="6"],[data-n="7"]) .kicker{margin-bottom:.8em}
+ article:is([data-n="6"],[data-n="7"]) .instrument{padding:1em 1.25em}
  article[data-n="6"] svg{max-height:34vh}
  article[data-n="4"]:has(.cells>:nth-child(5)) h1{margin-bottom:.38em}
  article[data-n="4"]:has(.cells>:nth-child(5)) .patient{padding:.9em}
@@ -222,4 +222,21 @@ footer>span,footer>button{white-space:nowrap;flex-shrink:0}
  footer{gap:5px}
  footer .progress button{min-width:0;padding:7px 0}
  footer:has(.rehearse:nth-child(4)) .progress{display:none}
+}
+
+.present{padding-bottom:0}
+.present>nav,.present>footer,.present .detail a{display:none}
+.present article{min-height:100dvh;padding-block:4vh}
+.present .hero h1{font-size:clamp(35px,min(4.5vw,7.8vh),88px)}
+.present .kicker{margin-bottom:1.2em}
+.present .instrument{box-shadow:none}
+.present .exitShow{position:fixed;right:10px;top:10px;z-index:3;font-size:21px;padding:.2em .5em;background:var(--paper)}
+@media(min-width:901px){
+ .present{font-size:clamp(17px,min(1.86vw,3.35vh),36px)}
+ .present .hook{padding:1em 1.2em}
+ .present .patient{min-height:22em}
+}
+@media(max-width:900px){
+ .present .hero h1{font-size:clamp(31px,7vw,46px)}
+ .present article{padding-block:3vh}
 }

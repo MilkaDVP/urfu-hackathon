@@ -13,7 +13,6 @@ const code=qr(0,'M')
 code.addData('https://milkadvp.github.io/urfu-hackathon/#lab');code.make()
 const qrUrl=code.createDataURL(7,28)
 const fmt=(n,d=1)=>n.toLocaleString('ru-RU',{maximumFractionDigits:d})
-const labels=['2 значения','16 значений','Непрерывный']
 function Bars({names,values,format=fmt}){
  return <div className="bars">{values.map((v,i)=><div key={i}><span>{names[i]}</span><div><i style={{width:100*v/Math.max(...values)+'%'}}/><b>{format(v)}</b></div></div>)}</div>
 }
@@ -22,13 +21,13 @@ function Table({rows}){
 }
 function Steps({rows}){return <div className="steps">{rows.map(([t,s],i)=><div key={i}><b>0{i+1}</b><h3>{t}</h3><p>{s}</p></div>)}</div>}
 
-const topics=['Вопрос','Для кого','Аналоги','Данные','Три метода','Эксперимент','Шум','Карта рангов','Проверка пары','Итог опыта','Демонстрация','Архитектура','Обратная связь','Команда','Разработка','Вывод']
+const topics=['Вопрос','Для кого','Аналоги','Данные','Три метода','Эксперимент','Карта рангов','Итог опыта','Демонстрация','Архитектура','Обратная связь','Команда','Разработка','Вывод']
 function slides(open){
  return [
  ['Можно ли доверять рейтингу признаков?',<div className="split hero"><div><div className="kicker">УНЦ ИИ № 1 · LARP-DISRUPT PDLC</div>
  <h1>Можно ли доверять рейтингу, если <em>даже шум обгоняет реальные показатели?</em></h1>
  <p>Проверяем, как число значений и связь между столбцами меняют оценку их важности.</p>
- <div className="actions"><a className="primary" href="#2">Начать показ →</a><button onClick={open}>Анализ CSV</button></div></div><Hook/></div>,
+ </div><Hook/></div>,
  'Представьте, что в вашу таблицу добавили случайные числа. Почему они оказались выше настоящего измерения? Справа один и тот же набор обследований. Мы меняем число возможных значений случайного столбца. В этом примере он поднимается с тринадцатого места на восьмое. Разберёмся, что с этим делать.'],
  ['Кому нужна проверка рейтинга?',<div className="split audience"><div><h3>Аналитик биомедицинских данных</h3><p>Выбирает, какие показатели оставить для следующего анализа.</p><hr/><h3>Клиницист-исследователь</h3><p>Объясняет коллегам, почему методы по-разному оценили один показатель.</p></div><div className="quote"><div className="kicker">Пример решения</div>Пульс опустился в рейтинге. <em>Можно ли убрать его из модели?</em></div></div>,
  'Давайте познакомимся. Мы команда LARP-DISRUPT PDLC. Представим подготовку исследования. Аналитик предлагает убрать пульс из таблицы, потому что он оказался в конце рейтинга. Коллега замечает, что другой метод ставит его выше. Им нужна проверка до того, как они решат, какие данные оставить.'],
@@ -40,14 +39,10 @@ function slides(open){
  'Дерево задаёт вопросы, например выше ли пульс порога. Лес усредняет прогнозы деревьев. Мы сравниваем места, потому что шкалы трёх методов разные. На реальной метке базовый лес без дополнительных столбцов дал среднюю ROC AUC '+fmt(d.auc,3)+' по шести разбиениям. Это мера разделения классов.'],
  ['Три уровня шума × три уровня связи',<Design/>,
  'Число разных значений называют кардинальностью. Корреляция показывает, насколько синхронно меняются два столбца. Вместе это девять сочетаний. Каждое проверили шесть раз. В каждом повторе 645 строк идут на обучение, 275 на проверку. В рейтинге 11 исходных признаков, включая центр, плюс шум и копия.'],
- ['Случайный столбец набирает вес',<div className="split"><div><div className="number">{fmt(d.noise[2]/d.noise[0],1)}×</div><p>Во столько раз выросла средняя доля шума по MDI.</p></div><div className="instrument"><div className="caption">Важность шума · MDI</div><Bars names={labels} values={d.noise} format={n=>fmt(n,2)+' %'}/></div></div>,
- 'Мы усреднили оценки по шести разбиениям и трём уровням связи. Шум создавали независимо от ответа. Его доля выросла с одного до пяти процентов. Поэтому высокий MDI сам по себе ещё не доказывает полезность столбца.'],
- ['Как меняется место признака?',<Map/>,
- 'Читайте верхнюю строку слева направо. По PI пульс опустился с шестого на одиннадцатое место, когда появилась почти точная копия. Модель может заменить один столбец другим. Половинки возникают при усреднении двух центральных мест. Нажмём на одиннадцатое место. В двух повторах из шести шум обошёл пульс. Можно сменить метод, выбрать искусственный исход или скачать таблицу.'],
- ['Если перемешать оба столбца?',<div className="split"><div><div className="number">{fmt(d.pair[2]/d.pair[0],1)}×</div><p>При связи 0,95 ошибка выросла вчетверо сильнее, чем при перемешивании одного пульса.</p></div><div className="instrument"><div className="caption">Рост ошибки Брайера · PI</div><Bars names={['Пульс','Копия','Пара']} values={d.pair} format={n=>fmt(n,4)}/></div></div>,
- 'Ошибка Брайера измеряет расхождение вероятности прогноза с фактом. Для пары одинаково переставляем строки обоих столбцов. При этом ошибка растёт примерно в четыре раза сильнее, чем для одного пульса. Это среднее по 18 опытам.'],
- ['Что сильнее меняло место признака?',<Compare/>,
- 'Сравнили абсолютные сдвиги места между крайними настройками, усредняя по второму фактору. В контрольном опыте мы сами задали полезный сигнал в формуле исхода. Там связь победила у всех методов. На реальной метке устойчивого общего победителя нет. Шести повторов мало для широких обобщений.'],
+ ['Как меняется место пульса?',<Map/>,
+ 'Посмотрим на верхнюю строку по PI. При двух значениях шума пульс опускается с шестого на одиннадцатое место, когда появляется почти точная копия. Модель может заменить один показатель другим. В правой верхней ячейке шум опередил пульс в двух повторах из шести.'],
+ ['Что сильнее меняло место пульса?',<Compare/>,
+ 'В каждом повторе мы по очереди меняли число значений шума и связь с копией. Сравнили, на сколько мест сдвинулся пульс между крайними настройками, в среднем по второму фактору. По PI чаще сильнее влияла связь. Для всех трёх методов общего победителя нет. Шести повторов мало для широких обобщений.'],
  ['Проверка своей таблицы',<div className="split"><div><h3>Загрузите CSV и выберите цель</h3><p>Сервис добавит шум, обучит лес и сравнит три рейтинга.</p><button className="primary" onClick={open}>Открыть анализатор ↗</button></div><div className="instrument previewRanks"><div className="caption">Быстрый пример · 920 строк · 1 разбиение</div><Table rows={[['Место','MDI','MDI-OOB','PI'],['Макс. пульс',<b>1</b>,<b>1</b>,2],['Сдвиг ST',2,2,<b>1</b>],['Возраст',3,3,3],['Давление',4,4,5],[<em>Шум</em>,5,5,4]]}/></div></div>,
  'Откроем пример и нажмём «Рассчитать важность». На четырёх числовых признаках по MDI лидирует пульс, по PI — сдвиг ST, показатель ЭКГ. Теперь выберем непрерывный шум и сравним результат. Можно скачать оценки. Здесь одно разбиение для быстрого ответа, а в исследовании шесть.'],
  ['Как работает анализатор?',<><Steps rows={[['Браузер','React и Papa Parse читают CSV локально.'],['Случайный лес','Обучается на 70 % строк. Остальные проверяют прогноз.'],['Отчёт','Код сравнивает места и проверяет самую связанную пару.']]}/><p>Два класса · до 5 000 строк · до 20 числовых признаков</p></>,
@@ -72,7 +67,37 @@ function App(){
  const [index,go]=useState(0),[lab,setLab]=useState(false),[notes,toggle]=useState(false),[dark,theme]=useState(false),[menu,list]=useState(false),[timer,start]=useState(false)
  const all=slides(()=>{location.hash='lab'})
  const jump=i=>{list(false);location.hash=String(Math.max(0,Math.min(i,all.length-1))+1)}
- const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})
+ const [present,setPresent]=useState(false)
+ const [fallback,setFallback]=useState(false)
+ const touch=React.useRef(null)
+ const full=async()=>{
+  if(present){
+   if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})
+   setPresent(false);setFallback(false)
+   return
+  }
+  toggle(false);list(false);setPresent(true)
+  window.scrollTo({top:0,behavior:'instant'})
+  try{
+   await document.documentElement.requestFullscreen()
+  }catch{setFallback(true)}
+ }
+ useEffect(()=>{
+  const sync=()=>{setPresent(Boolean(document.fullscreenElement));setFallback(false)}
+  document.addEventListener('fullscreenchange',sync)
+  return ()=>document.removeEventListener('fullscreenchange',sync)
+ },[])
+ function turn(e){
+  if(!present||e.target.closest('button,a,input,select,dialog,summary')||window.getSelection()?.toString())return
+  jump(index+(e.clientX<innerWidth*.33?-1:1))
+ }
+ function swipe(e){
+  if(!present||!touch.current)return
+  const dx=e.changedTouches[0].clientX-touch.current.clientX
+  const dy=e.changedTouches[0].clientY-touch.current.clientY
+  touch.current=null
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)jump(index+(dx<0?1:-1))
+ }
  useEffect(()=>{
   const change=()=>{const h=location.hash.slice(1);setLab(h==='lab');if(h!=='lab')go(Math.max(0,Math.min((parseInt(h)||1)-1,all.length-1)));list(false);toggle(false);window.scrollTo({top:0,behavior:'instant'})}
   change();window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)
@@ -80,31 +105,33 @@ function App(){
  useEffect(()=>{
   const key=e=>{
    if(lab||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return
-   if(['ArrowRight','PageDown'].includes(e.key))jump(index+1)
-   if(['ArrowLeft','PageUp'].includes(e.key))jump(index-1)
+   if(e.key===' '&&present&&!e.target.closest('button,a')){e.preventDefault();jump(index+1)}
+   if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();jump(index+1)}
+   if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();jump(index-1)}
    if(['n','т'].includes(e.key)){toggle(x=>!x);list(false)}
    if(['m','ь'].includes(e.key))list(x=>!x)
    if(['r','к'].includes(e.key))start(x=>!x)
-   if(['f','а'].includes(e.key))full()
-   if(e.key==='Escape'){toggle(false);list(false)}
+   if(['f','а'].includes(e.key.toLowerCase())&&!e.repeat)full()
+   if(e.key==='Escape'){if(present&&!menu&&!notes)full();toggle(false);list(false)}
   }
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
  })
  const [title,content,speech]=all[index]
- return <main className={dark?'night':''}>
+ return <main className={(dark?'night ':'')+(present?'present':'')}>
  <nav><a href="#1">TRUST THE RANK<em>?</em></a>
  <div className="track">{topics.map((topic,i)=><button key={i} title={topic} aria-label={topic} aria-current={i===index?'step':undefined} onClick={()=>jump(i)}>{num(i+1)}</button>)}</div>
  <div className="tools">
  <button onClick={()=>list(!menu)} aria-expanded={menu}>Меню</button>
  <button onClick={()=>toggle(!notes)} aria-pressed={notes}>Речь</button>
  <button title="Сменить тему" aria-label="Сменить тему" onClick={()=>theme(!dark)}>{dark?'☀':'◐'}</button>
- <button className="primary" onClick={()=>location.hash='lab'}>Анализ CSV</button></div></nav>
- <article key={index} data-n={index+1}>{index>0&&<><div className="kicker">{num(index+1)}　/　{topics[index]}</div><h1>{title}</h1></>}{content}</article>
- <footer><span>{num(index+1)} / 16</span>
+ <button className="primary" onClick={full} title="Полноэкранный показ · F">На весь экран ⛶</button></div></nav>
+ {fallback&&<button className="exitShow" onClick={full} aria-label="Выйти из показа">×</button>}
+ <article onClick={turn} onTouchStart={e=>{touch.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe} key={index} data-n={index+1}>{index>0&&<><div className="kicker">{num(index+1)}　/　{topics[index]}</div><h1>{title}</h1></>}{content}</article>
+ <footer><span>{num(index+1)} / {all.length}</span>
  <div className="progress">{topics.map((t,i)=><button aria-label={'Перейти · '+t} key={i} className={i<=index?'past':''} onClick={()=>jump(i)}/>)}</div>
  {timer&&<Timer/>}
  <button className="rehearse" onClick={()=>start(!timer)}>{timer?'Стоп':'Репетиция'}</button>
- <button className="screen" onClick={full} title="На весь экран">⛶</button>
+
  <button aria-label="Назад" disabled={!index} onClick={()=>jump(index-1)}>←</button>
  <button aria-label="Далее" disabled={index===all.length-1} onClick={()=>jump(index+1)}>→</button></footer>
  {notes&&<aside><div className="caption">Речь · {num(index+1)}<button onClick={()=>toggle(false)}>×</button></div>{speech}</aside>}
