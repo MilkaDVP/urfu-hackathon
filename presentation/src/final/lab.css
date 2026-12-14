@@ -1,0 +1,86 @@
+dialog[open]{margin:0;padding:0 5vw 1.5rem;width:100%;max-width:none;height:100dvh;max-height:none;border:0;background:var(--paper);color:var(--fg);font-size:clamp(15px,1.14vw,19px);line-height:1.45;overscroll-behavior:contain}
+dialog::backdrop{background:var(--ink)}
+dialog header{max-width:1480px;margin:auto;padding:1em 0;border-bottom:1px solid var(--line)}
+.labBrand,.labActions,.sourceControls,.labLinks{display:flex;align-items:center;gap:1em}
+.labBrand{font:850 1.04em var(--font-display);letter-spacing:-.04em}
+.labBrand span{border-left:1px solid var(--line);padding:.5em 0 .5em 1.15em}
+.labBrand .urfu{height:2.85em}
+.labActions,.sourceControls,.labLinks,.lab .primary{font:500 .92em var(--mono)}
+.lab{max-width:1400px;margin:clamp(28px,5vh,80px) auto 0;display:grid;grid-template-columns:34% 1fr;gap:5%}
+.lab>*{min-width:0;overflow-wrap:anywhere}
+.lab fieldset{margin:0;padding:0 12% 0 0;border:0;border-right:1px solid var(--line)}
+.lab .kicker{font-size:.83em;letter-spacing:.09em}
+.lab h2{font:400 clamp(36px,4.2vw,72px)/1.09 var(--serif);letter-spacing:-.035em;text-wrap:balance}
+.lab p{max-width:59ch;line-height:1.5;margin:.8em 0 1.3em}
+.lab h3,.params label{font:750 1.02em var(--font-display)}
+.lab h3{display:flex;justify-content:space-between;align-items:center;margin:1.3em 0 .55em}
+.lab h3 span{font:400 .85em var(--mono);color:var(--soft)}
+.sourceControls{flex-wrap:wrap;gap:.55em}
+.sourceControls>*{flex:auto;text-align:center}
+.lab .pick{display:block;position:relative;background:var(--ink);color:#fff;border-color:transparent}
+.night .lab .pick{background:var(--teal);color:var(--ink)}
+.pick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.pick:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.lab small{display:block;font-size:.85em;color:var(--soft);margin-top:.9em}
+.lab select{display:block;background:var(--panel);width:100%;max-width:100%;padding:.55em .75em;font:400 .95em var(--font-sans)}
+.checks{max-height:9em;overflow:auto;display:flex;flex-wrap:wrap;gap:.42em}
+.checks label{display:flex;align-items:center;gap:.55em;border:1px solid var(--line);padding:.45em .7em;cursor:pointer;font-size:.92em;max-width:100%}
+.checks label:has(:checked){background:color-mix(in srgb,var(--blue) 8%,transparent);border-color:color-mix(in srgb,var(--blue) 38%,transparent)}
+.checks input{accent-color:var(--blue);flex:none;width:1em;height:1em}
+.lab .params{margin:1.25em 0;display:grid;grid-template-columns:36% 1fr;gap:1em}
+.params label{min-width:0}
+.params select{margin-top:.5em}
+.lab .primary{width:100%;padding:.95em;background:var(--accent);color:white}
+.night .lab .primary{color:var(--ink)}
+.lab .primary:hover,.pick:hover{filter:brightness(1.13)}
+.lab [role=alert]:not(:empty){color:var(--accent);margin-top:1em}
+.lab .instrument{font-size:1em;padding:1.25em 1.65em;overflow:hidden}
+.lab .caption{font-size:.8em;flex-wrap:wrap;margin-bottom:.3em}
+.lab .caption span{color:var(--coral)}
+.preview{overflow:auto}
+.preview td,.preview th{white-space:nowrap;max-width:32ch;text-overflow:ellipsis;overflow:hidden}
+.lab table{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.lab table :is(td,th){padding:.68em .5em;text-align:right}
+.lab table th{color:#b6c7d4;font-size:.88em}
+.lab table :is(td,th):first-child{text-align:left;padding-left:0}
+.lab table td:last-child,.lab table th:last-child{padding-right:0}
+.lab table tr:last-child td{border-bottom:0}
+.lab .goal,.lab .noise td{color:var(--coral);font-weight:500}
+.lab .noise .top span{background:var(--coral)}
+.lab .scorePanel{padding-top:.55em}
+.scorePanel table{table-layout:fixed}
+.scorePanel table th:first-child{width:42%}
+.scorePanel table :is(td,th):not(:first-child){text-align:center;padding:.34em 0}
+.scorePanel table td:first-child{font-family:var(--font-sans);font-size:.95em;font-weight:450}
+.scorePanel table th button{border:0;white-space:nowrap;padding:.62em .44em;font-size:1em;color:inherit}
+.scorePanel table th button[aria-pressed=true]{background:none;color:var(--teal)}
+.scorePanel td span{display:inline-block;min-width:2.5em;padding:.14em .3em}
+.scorePanel td.top span{background:var(--teal);color:var(--ink);font-weight:600}
+.insight{margin-top:.65em;padding-top:1em;border-top:1px solid var(--line);color:#faded4;font-size:.96em}
+.labLinks{align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin:1.3em 0}
+.labLinks details{max-width:100%}
+.labLinks details[open]{width:100%}
+.labLinks details p{font:400 1em/1.6 var(--font-sans);max-width:100%}
+.lab summary{cursor:pointer;color:var(--soft)}
+@media(max-width:1100px){.lab{grid-template-columns:36% 1fr;gap:3%}.lab fieldset{padding-right:8%}.lab .instrument{padding:1em}.lab table{font-size:.9em}.sourceControls{font-size:.82em}}
+@media(max-width:900px){
+ .lab{grid-template-columns:1fr;gap:2em;margin-top:1.5em}
+ .lab fieldset{padding:0 0 2em;border-bottom:1px solid var(--line);border-right:0}
+ .lab section{scroll-margin:1.5em}
+ .labBrand span{display:none}
+ .labBrand .urfu{height:2.5em}
+ .labActions{gap:.5em}
+ .lab .instrument{padding:1em .85em}
+ .labLinks{gap:.75em}
+ .lab .scorePanel table{font-size:.87em}
+ .scorePanel table th:first-child{width:37%}
+ .scorePanel table th button{padding:.5em .1em}
+ .lab .caption{letter-spacing:.045em}
+}
+.lab .primary:hover{background:var(--accent)}
+.lab header button:focus-visible,dialog button:focus-visible{outline-color:var(--accent)}
+.lab .params select{padding-inline:.5em}
+@media(min-width:901px) and (max-height:740px){
+ .lab{margin-top:3.5vh}
+ .labLinks{margin:1em 0}
+}

@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import qr from 'qrcode-generator'
 import {Hook,Record,Design,Map,Compare} from './Visuals'
 import Lab from './Lab'
+import urfu from '../logo.png'
 import d from './study.json'
 import '../index.css'
 import './theme.css'
@@ -24,7 +25,7 @@ function Steps({rows}){return <div className="steps">{rows.map(([t,s],i)=><div k
 const topics=['Вопрос','Для кого','Аналоги','Данные','Три метода','Эксперимент','Карта рангов','Итог опыта','Демонстрация','Архитектура','Обратная связь','Команда','Разработка','Вывод']
 function slides(open){
  return [
- ['Можно ли доверять рейтингу признаков?',<div className="split hero"><div><div className="kicker">УНЦ ИИ № 1 · LARP-DISRUPT PDLC</div>
+ ['Можно ли доверять рейтингу признаков?',<div className="split hero"><div><div className="signature"><img src={urfu} alt="УрФУ" className="urfu"/><div>УНЦ ИИ № 1<br/>LARP-DISRUPT PDLC</div></div>
  <h1>Можно ли доверять рейтингу, если <em>даже шум обгоняет реальные показатели?</em></h1>
  <p>Что произойдёт, если добавить случайные числа к данным обследований сердца?</p>
  </div><Hook/></div>,
@@ -126,7 +127,7 @@ function App(){
  <button title="Сменить тему" aria-label="Сменить тему" onClick={()=>theme(!dark)}>{dark?'☀':'◐'}</button>
  <button className="primary" onClick={full} title="Полноэкранный показ · F">На весь экран ⛶</button></div></nav>
  {fallback&&<button className="exitShow" onClick={full} aria-label="Выйти из показа">×</button>}
- <article onClick={turn} onTouchStart={e=>{touch.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe} key={index} data-n={index+1}>{index>0&&<><div className="kicker">{num(index+1)}　/　{topics[index]}</div><h1>{title}</h1></>}{content}</article>
+ <article onClick={turn} onTouchStart={e=>{touch.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe} key={index} data-n={index+1}>{index>0&&<><div className="chapter"><div className="kicker">{num(index+1)}　/　{topics[index]}</div>{[11,13].includes(index)&&<img className="urfu" src={urfu} alt="УрФУ"/>}</div><h1>{title}</h1></>}{content}</article>
  <footer><span>{num(index+1)} / {all.length}</span>
  <div className="progress">{topics.map((t,i)=><button aria-label={'Перейти · '+t} key={i} className={i<=index?'past':''} onClick={()=>jump(i)}/>)}</div>
  {timer&&<Timer/>}
@@ -136,6 +137,6 @@ function App(){
  <button aria-label="Далее" disabled={index===all.length-1} onClick={()=>jump(index+1)}>→</button></footer>
  {notes&&<aside><div className="caption">Речь · {num(index+1)}<button onClick={()=>toggle(false)}>×</button></div>{speech}</aside>}
  {menu&&<div className="overlay" onClick={()=>list(false)}><div className="contents"><div className="caption">Содержание<button>×</button></div>{all.map(([v],i)=><button key={i} onClick={()=>jump(i)}><b>{num(i+1)}</b>{v}</button>)}</div></div>}
- {lab&&<Lab close={()=>jump(index)}/>}</main>
+ {lab&&<Lab dark={dark} theme={theme} close={()=>jump(index)}/>}</main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
