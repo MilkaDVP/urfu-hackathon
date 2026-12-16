@@ -1,0 +1,67 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const ROOT = resolve(process.cwd(), "..");
+const DATA = resolve(process.cwd(), "src/data");
+
+let failures = 0;
+
+function check(cond, msg) {
+  if (!cond) {
+    console.error(`FAIL: ${msg}`);
+    failures += 1;
+  } else {
+    console.log(`ok: ${msg}`);
+  }
+}
+
+// ---------- Cleveland data ----------
+function loadCleveland() {
+  return JSON.parse(readFileSync(resolve(DATA, "cleveland.json"), "utf8"));
+}
+
+const cl = loadCleveland();
+
+check(cl.features.length === 15, "Cleveland: 15 features (13 clinical + copy + noise)");
+check(cl.outcomes.length === 2, "Cleveland: 2 outcomes (diagnosis, simulated)");
+check(JSON.stringify(cl.K) === JSON.stringify([2, 8, 64]), "Cleveland: K = [2, 8, 64]");
+check(JSON.stringify(cl.rho) === JSON.stringify([0, 0.5, 0.9]), "Cleveland: ρ = [0, 0.5, 0.9]");
+check(JSON.stringify(cl.methods) === JSON.stringify(["MDI", "PI", "MDI-OOB"]), "Cleveland: methods = [MDI, PI, MDI-OOB]");
+check(cl.repeats === 30, "Cleveland: 30 repeats");
+
+// Verify D-statistics from paired.csv embedded in cleveland.json
+const D = cl.D;
+const dDiagnosis = D[0];
+const pos = dDiagnosis.filter((v) => v > 0).length;
+const neg = dDiagnosis.filter((v) => v < 0).length;
+const zero = dDiagnosis.filter((v) => v === 0).length;
+const sorted = [...dDiagnosis].sort((a, b) => a - b);
+const n = sorted.length;
+const median = n % 2 === 1 ? sorted[Math.floor(n / 2)] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+
+check(pos === 10, `Cleveland D: 10 repeats where cardinality stronger (got ${pos})`);
+check(neg === 17, `Cleveland D: 17 repeats where correlation stronger (got ${neg})`);
+check(zero === 3, `Cleveland D: 3 ties (got ${zero})`);
+check(Math.abs(median - (-0.67)) < 0.01, `Cleveland D: median ≈ -0.67 (got ${median.toFixed(2)})`);
+
+// Verify four centers data
+const four = JSON.parse(readFileSync(resolve(DATA, "fourCenters.json"), "utf8"));
+
+check(four.K.length === 3, "Four centers: 3 K levels");
+check(JSON.stringify(four.K) === JSON.stringify(["2", "16", "continuous"]), "Four centers: K = [2, 16, continuous]");
+check(JSON.stringify(four.rho) === JSON.stringify([0, 0.5, 0.95]), "Four centers: ρ = [0, 0.5, 0.95]");
+check(four.methods.length === 3, "Four centers: 3 methods");
+
+const mdi2 = four.noiseShareMDI["2"];
+const mdiCont = four.noiseShareMDI["continuous"];
+const mean2 = mdi2.reduce((a, b) => a + b, 0) / mdi2.length * 100;
+const meanCont = mdiCont.reduce((a, b) => a + b, 0) / mdiCont.length * 100;
+
+check(Math.abs(mean2 - 2.04) < 0.05, `Four centers MDI noise share K=2: ≈2.04% (got ${mean2.toFixed(2)}%)`);
+check(Math.abs(meanCont - 8.81) < 0.05, `Four centers MDI noise share K=continuous: ≈8.81% (got ${meanCont.toFixed(2)}%)`);
+
+check(four.n === 920, "Four centers: n = 920 observations");
+check(four.trees === 36, "Four centers: 36 trees");
+
+console.log(`\n${failures === 0 ? "ALL CHECKS PASSED" : failures + " CHECK(S) FAILED"}`);
+process.exit(failures === 0 ? 0 : 1);

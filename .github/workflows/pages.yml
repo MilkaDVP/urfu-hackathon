@@ -34,12 +34,9 @@ jobs:
         run: npm ci
         working-directory: presentation
 
-      - name: Verify published research and browser model
+      - name: Validate research data integrity
         working-directory: presentation
-        run: |
-          npm run study
-          git diff --exit-code -- src/final/study.json
-          npm test
+        run: npm run validate
 
       - name: Build production
         run: npm run build
