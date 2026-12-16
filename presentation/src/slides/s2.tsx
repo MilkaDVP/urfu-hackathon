@@ -1,127 +1,93 @@
-// Слайды 02-A/B/C — THE PROBLEM.
-import { useState } from "react";
-import { Term } from "../components/ui";
-import { TERM_GLOSSARY } from "../data/real/facts";
-import { CardinalityDemo, MaskingDemo } from "../sections/S02Problem";
-import { goToSlideById, openLab } from "../store/nav";
-import { cn } from "../utils/cn";
-import { AutoHint, SlideFrame, Step, useAuto, useStage } from "./pres";
+import { motion } from "framer-motion";
+import { C, Glow, Reveal, ease } from "../ui/ui";
+import { useSteps } from "../lib/hooks";
+import { MENTOR, TEAM } from "../data/content";
 
-export function Slide02a({ active }: { active: boolean }) {
-  const { phase, done } = useAuto([700, 800, 800, 1100], active);
-  const st = useStage();
+export function S2({ runKey }: { runKey: number }) {
+  // имена — по очереди каждые 0,9 с, роль — через 0,45 с после имени (цикл ≈ 6,5 с)
+  const step = useSteps([200, 900, 1800, 2700, 3600, 4500, 5600], runKey);
+  const rowH = 130;
   return (
-    <SlideFrame code="02-A" en="The Problem" title="Рейтинг — это ещё не истина.">
-      <div className="grid h-full min-h-0 content-center gap-[3vw] lg:grid-cols-[1fr_1.05fr]">
-        <div className="min-w-0 self-center">
-          <Step at={1} phase={phase} className={cn("space-y-[1.8vh] text-[#cfd8de]", st.compact ? "text-[16px] leading-snug" : "text-[19px] leading-relaxed")}>
-            <p>
-              После обучения модели специалисты часто изучают <Term def="Feature Importance — числовая оценка того, насколько каждый признак вносит вклад в работу модели по выбранному способу подсчёта.">Feature Importance</Term> — оценку важности признаков. Она помогает понять, какие переменные модель использует при прогнозировании.
-            </p>
-            <p>Но у этой оценки есть важная особенность: результат зависит не только от данных, но и от способа вычисления важности.</p>
-            <p className="font-medium text-fg">Мы исследуем два источника возможного искажения.</p>
-          </Step>
-          <Step at={4} phase={phase}>
-            <p className={cn("mt-[3vh] border-l-2 border-fg pl-4 font-display font-bold uppercase leading-snug tracking-tight", st.compact ? "text-[17px]" : "text-[22px]")}>
-              Feature Importance ≠ причинность и ≠ мера медицинской значимости.
-            </p>
-          </Step>
-        </div>
-        <div className="grid min-h-0 content-center gap-3">
-          <Step at={2} phase={phase}>
-            <button type="button" onClick={() => goToSlideById("02b")} className="group block w-full border hair bg-graph p-5 text-left transition-colors hover:border-coral">
-              <span className="mono text-4xl font-medium text-coral">A</span>
-              <span className="font-display mt-2 block text-xl font-bold uppercase tracking-tight">Cardinality bias</span>
-              <span className="mt-1.5 block text-[15px] text-mute">Много значений → много порогов → завышенная оценка MDI у шума</span>
-              <span className="mono mt-3 block text-[13px] text-teal">смотреть →</span>
-            </button>
-          </Step>
-          <Step at={3} phase={phase}>
-            <button type="button" onClick={() => goToSlideById("02c")} className="group block w-full border hair bg-graph p-5 text-left transition-colors hover:border-coral">
-              <span className="mono text-4xl font-medium text-coral">B</span>
-              <span className="font-display mt-2 block text-xl font-bold uppercase tracking-tight">Correlation masking</span>
-              <span className="mt-1.5 block text-[15px] text-mute">Похожие признаки → индивидуальная перестановка недооценивает вклад</span>
-              <span className="mono mt-3 block text-[13px] text-teal">смотреть →</span>
-            </button>
-          </Step>
-          <AutoHint show={done}>Листайте дальше — оба механизма с анимацией</AutoHint>
+    <div className="slide">
+      <Glow x={380} y={760} size={760} color={C.real} opacity={0.08} />
+
+      {/* левая колонка: заголовок */}
+      <div style={{ position: "absolute", left: 88, top: 112, width: 660 }}>
+        <Reveal show={step >= 1} y={10}>
+          <div className="kicker" style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <span style={{ width: 56, height: 1, background: C.text2 }} /> The team
+          </div>
+        </Reveal>
+        <h2 className="h-display" style={{ margin: "36px 0 0", fontSize: 66 }}>
+          {["КОМАНДА", "ИССЛЕДОВАНИЯ"].map((l, i) => (
+            <div key={i} style={{ overflow: "hidden", paddingBottom: 4 }}>
+              <motion.div initial={false} animate={step >= 1 ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }} transition={{ duration: 0.8, delay: i * 0.12, ease }}>
+                {l}
+              </motion.div>
+            </div>
+          ))}
+        </h2>
+        <Reveal show={step >= 1} delay={0.5}>
+          <div style={{ marginTop: 44, fontSize: 26, color: C.text2, lineHeight: 1.4 }}>
+            LARP-DISRUPT PDLC
+            <br />
+            УНЦ ИИ № 1
+          </div>
+          <div className="mono" style={{ marginTop: 40, display: "flex", gap: 40 }}>
+            <div>
+              <div style={{ fontSize: 54, color: C.stat, fontWeight: 500, lineHeight: 1 }}>5</div>
+              <div style={{ fontSize: 17, color: C.text2, marginTop: 6 }}>участников</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 54, color: C.stat, fontWeight: 500, lineHeight: 1 }}>1</div>
+              <div style={{ fontSize: 17, color: C.text2, marginTop: 6 }}>ментор</div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+
+      {/* правая колонка: состав */}
+      <div style={{ position: "absolute", left: 780, top: 112, width: 1052 }}>
+        <div className="hair" style={{ opacity: step >= 1 ? 1 : 0, transition: "opacity .8s" }} />
+        {TEAM.map((t, i) => {
+          const nOn = step >= Math.min(i + 2, 6);
+          return (
+            <div key={t.n} style={{ height: rowH, borderBottom: `1px solid ${C.line}`, display: "grid", gridTemplateColumns: "90px 1fr", alignItems: "center" }}>
+              <Reveal show={nOn} y={0} duration={0.5}>
+                <span className="mono" style={{ fontSize: 22, color: C.text2 }}>{t.n}</span>
+              </Reveal>
+              <div>
+                <div style={{ overflow: "hidden", paddingBottom: 3 }}>
+                  <motion.div
+                    className="h-display"
+                    style={{ fontSize: 50, fontWeight: 650, letterSpacing: "-0.02em" }}
+                    initial={false}
+                    animate={nOn ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
+                    transition={{ duration: 0.65, ease }}
+                  >
+                    {t.name}
+                  </motion.div>
+                </div>
+                <Reveal show={nOn} delay={0.45} y={8} duration={0.6}>
+                  <div style={{ fontSize: 26, color: C.real, marginTop: 2 }}>{t.role}</div>
+                </Reveal>
+              </div>
+            </div>
+          );
+        })}
+        {/* ментор — отдельная группа */}
+        <div style={{ marginTop: 34, display: "grid", gridTemplateColumns: "90px 1fr", alignItems: "center", height: 100 }}>
+          <Reveal show={step >= 7} y={0}>
+            <span className="mono" style={{ fontSize: 22, color: C.stat }}>M</span>
+          </Reveal>
+          <Reveal show={step >= 7} y={14}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 28 }}>
+              <span className="h-display" style={{ fontSize: 42, fontWeight: 600 }}>{MENTOR.name}</span>
+              <span style={{ fontSize: 26, color: C.stat }}>{MENTOR.role}</span>
+            </div>
+          </Reveal>
         </div>
       </div>
-    </SlideFrame>
-  );
-}
-
-export function Slide02b({ active }: { active: boolean }) {
-  const { phase, done } = useAuto([500, 1700, 1400], active);
-  return (
-    <SlideFrame
-      code="02-B"
-      en="The Problem · A"
-      title="Чем больше значений, тем больше шансов «угадать» разбиение."
-      hint={
-        <div className="flex items-center justify-between gap-4">
-          <AutoHint show={done}>Откройте лабораторию и сравните MDI с другими методами</AutoHint>
-          <button type="button" onClick={() => openLab({ labData: "sim", method: "MDI", K: 64, rho: 0 })} className="mono border border-teal px-3 py-1.5 text-[12.5px] text-teal hover:bg-teal/10">
-            Проверить в лаборатории →
-          </button>
-        </div>
-      }
-    >
-      <div className="flex h-full min-h-0 flex-col">
-        <Step at={1} phase={phase} className="min-h-0 flex-1">
-          <CardinalityDemo stagger />
-        </Step>
-        <Step at={2} phase={phase} className="mt-3">
-          <p className="max-w-[90ch] border-l-2 border-coral bg-surf px-4 py-2.5 text-[15.5px] leading-snug">
-            Метка и шум не связаны, но чем больше порогов доступно, тем лучшее <em>случайное</em> разбиение находит дерево. Поэтому <Term def={TERM_GLOSSARY.mdi}>MDI</Term> может отдавать предпочтение признакам с высокой{" "}
-            <Term def={TERM_GLOSSARY.cardinality}>кардинальностью</Term>, даже если они являются независимым шумом.
-          </p>
-        </Step>
-      </div>
-    </SlideFrame>
-  );
-}
-
-export function Slide02c({ active }: { active: boolean }) {
-  const [tookOver, setTookOver] = useState(false);
-  const { phase, done, cancel } = useAuto([1300, 1200, 1200, 1500, 1400], active);
-  const st = useStage();
-  return (
-    <SlideFrame
-      code="02-C"
-      en="The Problem · B"
-      title="Один из двух похожих признаков прикрывает другой."
-      hint={
-        <AutoHint show={done || tookOver}>
-          {tookOver ? "Сценарий остановлен — управление у вас" : "Подвигайте ползунок ρ или шаги — сценарий остановится"} · <button type="button" className="text-fg underline underline-offset-4" onClick={() => openLab({ labData: "sim", method: "PI", rho: 0.9 })}>проверить на модели →</button>
-        </AutoHint>
-      }
-    >
-      <div className={cn("grid h-full min-h-0 gap-4", st.compact ? "" : "lg:grid-cols-[1.6fr_1fr]")}>
-        <Step at={0} phase={phase} className="min-h-0">
-          <MaskingDemo
-            dense={st.compact}
-            autoPhase={tookOver ? null : phase}
-            onUserInteract={() => {
-              setTookOver(true);
-              cancel();
-            }}
-          />
-        </Step>
-        <div className="flex min-h-0 flex-col justify-center gap-[1.8vh]">
-          <Step at={1} phase={phase} className={cn("text-[#cfd8de] leading-snug", st.compact ? "text-[14.5px]" : "text-[16.5px]")}>
-            <p>Когда два признака содержат похожую информацию, модель может использовать любой из них.</p>
-          </Step>
-          <Step at={3} phase={phase} className={cn("text-[#cfd8de] leading-snug", st.compact ? "text-[14.5px]" : "text-[16.5px]")}>
-            <p>При перестановке только одного признака второй сохраняет часть полезной информации — индивидуальная оценка падает не до нуля.</p>
-          </Step>
-          <Step at={4} phase={phase}>
-            <p className="border-l-2 border-coral bg-surf px-4 py-2.5 text-[15.5px] leading-snug">
-              Поэтому индивидуальная <Term def={TERM_GLOSSARY.pi}>permutation importance</Term> может недооценивать вклад каждого из двух признаков. Совместная перестановка пары показывает вклад группы целиком.
-            </p>
-          </Step>
-        </div>
-      </div>
-    </SlideFrame>
+    </div>
   );
 }

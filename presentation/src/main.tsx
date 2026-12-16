@@ -1,14 +1,21 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App";
-import { installEmbeddedData } from "./data/real/importer";
+import Deck from "./Deck";
+import Presenter from "./Presenter";
 
-// Подключить актуальные CSV результатов исследования автоматически при старте.
-installEmbeddedData();
+function Root() {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const f = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", f);
+    return () => window.removeEventListener("hashchange", f);
+  }, []);
+  return hash.startsWith("#/presenter") ? <Presenter /> : <Deck />;
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>
 );
