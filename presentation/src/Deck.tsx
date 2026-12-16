@@ -3,14 +3,14 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useStageScale } from "./lib/hooks";
 import { TOTAL, useSyncedDeck } from "./lib/sync";
 import { SLIDES_META } from "./data/content";
-import { S1 } from "./slides/S1";
-import { S2 } from "./slides/S2";
-import { S3 } from "./slides/S3";
-import { S4 } from "./slides/S4";
-import { S5 } from "./slides/S5";
-import { S6 } from "./slides/S6";
-import { S7 } from "./slides/S7";
-import { S8 } from "./slides/S8";
+import { S1 } from "./slides/s1";
+import { S2 } from "./slides/s2";
+import { S3 } from "./slides/s3";
+import { S4 } from "./slides/s4";
+import { S5 } from "./slides/s5";
+import { S6 } from "./slides/s6";
+import { S7 } from "./slides/s7";
+import { S8 } from "./slides/s8";
 
 const SLIDES = [S1, S2, S3, S4, S5, S6, S7, S8];
 
