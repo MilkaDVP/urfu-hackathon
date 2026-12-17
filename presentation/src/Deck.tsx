@@ -11,6 +11,8 @@ import { S5 } from "./slides/s5";
 import { S6 } from "./slides/s6";
 import { S7 } from "./slides/s7";
 import { S8 } from "./slides/s8";
+import fullLogoUrl from "../logo/Лого УрФУ_полное написание_белый.svg";
+import shortLogoUrl from "../logo/Лого УрФУ_сокращенное_белый.svg";
 
 const SLIDES = [S1, S2, S3, S4, S5, S6, S7, S8];
 
@@ -80,6 +82,38 @@ export default function Deck() {
               <Slide runKey={replay} />
             </motion.div>
           </AnimatePresence>
+
+          {index === 0 || index === 7 ? (
+            <img
+              src={fullLogoUrl}
+              alt="Уральский федеральный университет"
+              style={{
+                position: "absolute",
+                left: 88,
+                bottom: 104,
+                width: 240,
+                height: "auto",
+                objectFit: "contain",
+                pointerEvents: "none",
+                zIndex: 21,
+              }}
+            />
+          ) : (
+            <img
+              src={shortLogoUrl}
+              alt="УрФУ"
+              style={{
+                position: "absolute",
+                left: 260,
+                top: 10,
+                width: 100,
+                height: "auto",
+                objectFit: "contain",
+                pointerEvents: "none",
+                zIndex: 21,
+              }}
+            />
+          )}
 
           {/* HUD — верхняя линия */}
           <div
