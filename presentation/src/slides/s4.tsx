@@ -5,21 +5,21 @@ import { useSteps } from "../lib/hooks";
 const M = C.method;
 
 /* 1. MDI — дерево и уменьшение impurity */
-export function TreeViz({ on }: { on: boolean }) {
+function TreeViz({ on }: { on: boolean }) {
   const dot = (cx: number, cy: number, f: boolean, d: number) => (
     <motion.circle key={`${cx}${cy}`} r={6.5} fill={f ? C.text : "none"} stroke={C.text} strokeWidth={2} initial={{ cx: 200, cy: 40, opacity: 0 }} animate={on ? { cx, cy, opacity: 1 } : { cx: 200, cy: 40, opacity: 0 }} transition={{ duration: 0.8, delay: d, ease }} />
   );
-  // корень: 5 заполненных + 5 пустых; слева 4 из 5 заполненных… схема, не данные
+  // корень: 4 заполненных + 4 пустых; слева 4 из 5 заполненных… схема, не данные
   const L = [[110, 150, true], [140, 150, true], [170, 150, true], [95, 180, true], [125, 180, false]] as const;
   const R = [[230, 150, false], [260, 150, false], [290, 150, false], [245, 180, false], [275, 180, true]] as const;
   return (
     <svg width={400} height={250}>
       <rect x={95} y={14} width={210} height={46} rx={8} fill="none" stroke={M} strokeWidth={2} opacity={on ? 1 : 0.25} />
       <motion.path d="M170 60 L120 120 M230 60 L280 120" stroke={M} strokeWidth={2} fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 0.7, delay: 0.5 }} />
-      <text x={200} y={43} textAnchor="middle" fontSize={17} fill={C.text2}>Пульс выше 140?</text>
+      <text x={200} y={43} textAnchor="middle" fontSize={17} fill={C.text2}>вопрос о признаке</text>
       {L.map(([x, y, f], i) => dot(x, y, f, 0.9 + i * 0.08))}
       {R.map(([x, y, f], i) => dot(x, y, f, 1.0 + i * 0.08))}
-      <text x={200} y={225} textAnchor="middle" fontSize={17} fill={M}>Две группы</text>
+      <text x={200} y={225} textAnchor="middle" fontSize={17} fill={M}>impurity ↓ → вклад признака</text>
       <motion.g initial={false} animate={{ opacity: on ? 1 : 0 }} transition={{ delay: 1.8 }}>
         <rect x={70} y={198} width={90} height={7} rx={3} fill={M} opacity={0.35} />
         <rect x={240} y={198} width={90} height={7} rx={3} fill={M} opacity={0.35} />
@@ -29,35 +29,36 @@ export function TreeViz({ on }: { on: boolean }) {
 }
 
 /* 2. PI — перестановка столбца */
-export function PermViz({ on }: { on: boolean }) {
+function PermViz({ on }: { on: boolean }) {
   const rows = [0, 1, 2, 3, 4];
   const perm = [3, 0, 4, 1, 2];
   return (
     <svg width={400} height={250}>
-      {["Возраст", "Центр", "Пульс"].map((h, c) => (
+      {["A", "B", "признак"].map((h, c) => (
         <text key={h} x={70 + c * 110} y={26} textAnchor="middle" fontSize={17} fill={c === 2 ? M : C.text2}>{h}</text>
       ))}
       {rows.map((r) =>
         [0, 1, 2].map((c) => {
           const shuffled = c === 2;
-          const src = r;
+          const src = shuffled && on ? perm[r] : r;
           const ty = 40 + (shuffled && on ? perm.indexOf(r) : r) * 32;
           return (
             <motion.rect key={`${r}${c}`} x={30 + c * 110} width={80} height={28} rx={5} fill={shuffled ? M : C.text2} fillOpacity={shuffled ? 0.3 + 0.12 * src : 0.12 + 0.03 * r}
-              initial={{ y:40+r*32 }} animate={{ y: ty }} transition={{ duration: 1, delay: 0.5 + r * 0.1, ease }} />
+              initial={false} animate={{ y: ty }} transition={{ duration: 1, delay: 0.5 + r * 0.1, ease }} />
           );
         })
       )}
-      <text x={180} y={226} fontSize={17} fill={C.text2} textAnchor="end">Ошибка до</text>
-      <text x={180} y={247} fontSize={17} fill={M} textAnchor="end">После</text>
-      <rect x={193} y={216} width={78} height={9} rx={2} fill={C.text2} opacity={0.65} />
-      <motion.rect x={193} y={237} height={9} rx={2} fill={M} initial={{width:78}} animate={{ width: on ? 163 : 78 }} transition={{ duration: 0.8, delay: 1.65 }} />
+      <text x={200} y={232} fontSize={17} fill={M} textAnchor="middle">
+        качество модели: до → после
+      </text>
+      <rect x={60} y={238} width={120} height={5} rx={2} fill={C.text2} opacity={0.5} />
+      <motion.rect x={60} y={238} height={5} rx={2} fill={M} initial={false} animate={{ width: on ? 80 : 120 }} transition={{ duration: 0.9, delay: 1.7 }} />
     </svg>
   );
 }
 
 /* 3. MDI-OOB — путь по дереву и out-of-bag наблюдения */
-export function OobViz({ on }: { on: boolean }) {
+function OobViz({ on }: { on: boolean }) {
   const nodes = [[200, 34], [130, 100], [270, 100], [90, 168], [170, 168]];
   const path = [0, 1, 4];
   return (
@@ -72,12 +73,12 @@ export function OobViz({ on }: { on: boolean }) {
           p{i}
         </motion.text>
       ))}
-      <motion.text x={250} y={176} fontSize={17} fill={C.stat} initial={false} animate={{ opacity: on ? 1 : 0 }} transition={{ delay: 2.4 }}>Вклад шага</motion.text>
+      <motion.text x={250} y={176} fontSize={17} fill={C.stat} initial={false} animate={{ opacity: on ? 1 : 0 }} transition={{ delay: 2.4 }}>Δp по пути</motion.text>
       {/* bootstrap vs OOB */}
       {Array.from({ length: 10 }, (_, i) => (
         <motion.circle key={i} cx={40 + i * 24} cy={222} r={7} fill={i % 4 === 3 ? "none" : C.text2} fillOpacity={0.55} stroke={i % 4 === 3 ? C.stat : "none"} strokeWidth={2} initial={false} animate={{ opacity: on ? 1 : 0.2 }} transition={{ delay: 0.4 + i * 0.05 }} />
       ))}
-      <text x={272} y={228} fontSize={16} fill={C.stat}>○ проверка</text>
+      <text x={272} y={228} fontSize={16} fill={C.stat}>○ out-of-bag</text>
     </svg>
   );
 }
