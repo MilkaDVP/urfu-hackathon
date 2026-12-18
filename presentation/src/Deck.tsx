@@ -34,7 +34,7 @@ export default function Deck(){
  const Current=screens[index]
  return <div className={'viewport show'+(full?' fullscreen':'')}>
   <div className="stage" style={{transform:'scale('+scale+') translate(-50%,-50%)'}}>
-    <header className="brand"><img src={logo} alt="УрФУ"/><span>Trust the Rank<span className="coral">?</span></span></header>
+    <header className="brand"><img src={logo} alt="УрФУ"/><span>LARP-DISRUPT PDLC</span></header>
     <div className="chapter">{SLIDES_META[index].section}</div>
     <article key={index+'-'+replay} data-n={index+1} className={'page p'+(index+1)}
       onTouchStart={e=>{touch.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}

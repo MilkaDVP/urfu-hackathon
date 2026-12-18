@@ -74,7 +74,7 @@ const results = csv("clinical_effects");
 const controls = csv("controlled_effects");
 const plan = JSON.parse(readFileSync(resolve(DATA, "speech.json"), "utf8"));
 check(plan.length === 12 && plan.reduce((s,x)=>s+x.budget,0)===420, "12 slides and 420 seconds");
-check(new Set(plan.map(x=>x.speaker)).size===5, "Five speakers");
+check(new Set(plan.map(x=>x.speaker)).size===4 && !plan.some(x=>x.speaker==="Ксения"), "Four speakers");
 check(clinical.length === 2106 && design.length === 54, "54 fits and 2,106 scores");
 check(new Set(clinical.map(row=>row.slice(0,5).join())).size===2106, "Unique feature scores");
 const subset = (k,r,m,f) => clinical.filter(row=>row[1]===k && +row[2]===r && row[3]===m && row[4]===f);

@@ -35,7 +35,7 @@ function Title(){
    <div><div className="over">УНЦ ИИ № 1</div>
     <h1>Может ли<br/><em>шум</em> обойти<br/>давление?</h1>
     <p>Как число значений и связь признаков меняют их важность для модели</p>
-    <b>LARP-DISRUPT PDLC</b>
+    <b>Кардиология · 4 центра · 920 обследований</b>
    </div>
    <div className="rankDemo">
      <div className="rankHead"><b>Рейтинг модели по MDI</b><span>Доля важности</span></div>
@@ -48,8 +48,8 @@ function Title(){
 function Data(){
  return <div className="split dataPage">
    <div><h2>Какой показатель оставить в модели?</h2>
-   <p>Аналитик строит модель прогноза болезни сердца. Если пульс опустится в рейтинге, можно ли его убрать?</p>
-   <p className="accent">Проверим, насколько устойчиво его место.</p></div>
+   <p>Команда выбирает данные для прогноза болезни сердца. Пульс внизу рейтинга. Можно ли исключить его из модели?</p>
+   <p className="accent">Возможно, другой показатель уже даёт модели ту же информацию.</p></div>
    <div><div className="over"><a {...ext} href="https://doi.org/10.24432/C52P4X">Набор данных UCI Heart Disease ↗</a></div>
    <div className="magnitude mint">{n} <small>обследований</small></div>
    <div className="centers">{centers.map(c=><div key={c.label}><span>{c.label}</span><div className="rail"><i style={{width:100*c.n/centers[0].n+'%'}}/></div><b>{c.n}</b></div>)}</div>
@@ -222,7 +222,7 @@ function People(){
  return <>
   <h2>Кто за что отвечал</h2>
   <div className="split people">
-   <div><h3>LARP-DISRUPT PDLC</h3>
+   <div><h3>Этапы работы</h3>
      <div className="timeline">{[
        ['1 декабря','Постановка задачи и план исследования',fileRoot+'/cleveland_protocol.ipynb'],
        ['5 декабря','Прототип на 303 записях Cleveland',fileRoot+'/cleveland_protocol.ipynb'],
@@ -238,11 +238,11 @@ function People(){
 }
 function End(){
  return <div className="split finish">
-  <div><h2>Прежде чем исключать признак, <em>проверьте его.</em></h2>
+  <div><h2>Низкое место <em>может скрывать пользу.</em></h2>
    <div className="advice">{[
     ['Добавьте шум.','Если он высоко по MDI, сравните с PI и MDI-OOB.'],
     ['Перемешайте пару.','Так можно увидеть общий вклад похожих признаков.'],
-    ['Сравните прогнозы.','Проверьте модель с признаком и без него на новых данных.']
+    ['Сравните прогнозы.','На новых данных сравните ошибки модели с пульсом и без него.']
    ].map(([a,b],i)=><div key={a}><span>0{i+1}</span><div><b>{a}</b> {b}</div></div>)}</div>
    <p>Один набор данных, один тип модели, шесть разбиений. По рейтингу нельзя судить о клинической пользе.</p>
   </div>
