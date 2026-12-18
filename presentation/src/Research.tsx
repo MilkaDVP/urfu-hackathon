@@ -249,4 +249,4 @@ function End(){
   <a className="qr" href={code} {...ext}><QR size={418} url={code}/><b>Код и результаты ↗</b><span>MilkaDVP / urfu-hackathon</span></a>
  </div>
 }
-export const screens=[Title,Data,Hypotheses,Literature,Design,ResearchAI,Noise,Pair,MapView,Dominance,People,End]
+export const screens=[Title,Data,Hypotheses,Literature,Design,Noise,Pair,MapView,Dominance,ResearchAI,People,End]

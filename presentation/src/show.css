@@ -4,7 +4,7 @@
  color:var(--pale);font-family:var(--font-body);font-weight:480;
 }
 .show .stage:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 55%,#a8c6b00e,transparent 58%)}
-.show .stage:has(.p1,.p7):before{background:radial-gradient(ellipse at 20% 62%,#a8c6b00d,transparent 39%),radial-gradient(ellipse at 80% 56%,#e59b850c,transparent 45%)}
+.show .stage:has(.p1,.p6):before{background:radial-gradient(ellipse at 20% 62%,#a8c6b00d,transparent 39%),radial-gradient(ellipse at 80% 56%,#e59b850c,transparent 45%)}
 .brand,.page h1,.page h2,.page h3,.page b,.page strong,.magnitude,.formula{font-family:var(--font-head)}
 .show .coral,.show em{color:var(--peach);font-style:normal}
 .show .mint,.show .accent{color:var(--mint)}
@@ -171,7 +171,7 @@
 .approaches+.subtle{font-size:25px;border-top:1px solid var(--line);padding-top:20px;margin-top:38px}
 .approaches+.subtle a{color:var(--mint)}
 .protocol{margin-top:35px}
-.p5 h2,.p10 h2,.p4 h2{font-size:64px}
+.p5 h2,.p9 h2,.p4 h2{font-size:64px}
 .aiStudy{grid-template-columns:1.05fr .95fr;gap:134px;align-items:center}
 .workchain>div{display:grid;grid-template-columns:72px 1fr;gap:16px;padding:26px 0;border-top:1px solid var(--rule);align-items:baseline}
 .workchain h3{font-size:41px}
@@ -191,16 +191,16 @@
 .shareLabels button[aria-pressed=true]{background:#e59b8515;box-shadow:inset 0 -3px var(--peach);color:var(--pale)}
 .sideCounts{display:flex;gap:43px;font-size:28px;border-top:1px solid var(--rule);padding-top:34px;margin-top:45px}
 .sideCounts b{color:var(--lilac)}
-.p7 .choose button{padding-inline:19px;font-size:23px}
-.p7 .magnitude{margin-bottom:47px}
-.p7 .result{grid-template-columns:.94fr 1.06fr;gap:125px}
-.p8 .result{grid-template-columns:.88fr 1.12fr;gap:100px}
-.p8 h2{margin-bottom:32px}
-.p8 .result h3{font-size:43px}
-.p8 .bars{margin-top:18px}
-.p8 .bars>div{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:24px;margin-top:15px}
-.p8 .bars>div>div:first-child{margin:0;font-size:29px}
-.p8 .bars b{font-size:27px}
+.p6 .choose button{padding-inline:19px;font-size:23px}
+.p6 .magnitude{margin-bottom:47px}
+.p6 .result{grid-template-columns:.94fr 1.06fr;gap:125px}
+.p7 .result{grid-template-columns:.88fr 1.12fr;gap:100px}
+.p7 h2{margin-bottom:32px}
+.p7 .result h3{font-size:43px}
+.p7 .bars{margin-top:18px}
+.p7 .bars>div{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:24px;margin-top:15px}
+.p7 .bars>div>div:first-child{margin:0;font-size:29px}
+.p7 .bars b{font-size:27px}
 .pairControl,.cloudCaption{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .pairControl .controlLabel{margin:0}
 .cloud{margin:18px 0 32px;padding-bottom:24px;border-bottom:1px solid var(--line)}
@@ -208,8 +208,8 @@
 .cloudCaption{font-size:23px;color:var(--dim)}
 .cloudCaption strong{font:500 25px var(--font-mono);color:var(--gold)}
 .pairDetails .subtle{font-size:24px;margin-top:25px}
-.p9 .heatmap button{font-weight:500;box-shadow:inset 0 0 0 1px #ffffff18}
-.p9 .heatmap button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--gold)}
+.p8 .heatmap button{font-weight:500;box-shadow:inset 0 0 0 1px #ffffff18}
+.p8 .heatmap button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--gold)}
 .decision{grid-template-columns:.85fr 1.15fr;gap:95px}
 .decision h3{font-size:48px}
 .decision .choose button{font-size:24px}
