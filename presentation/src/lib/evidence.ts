@@ -3,6 +3,7 @@
 import scores from '../../../notebooks/heart-disease/results/clinical_scores.csv?raw'
 import design from '../../../notebooks/heart-disease/results/clinical_design.csv?raw'
 import baseline from '../../../notebooks/heart-disease/results/clinical_baseline.csv?raw'
+import controlScores from '../../../notebooks/heart-disease/results/controlled_scores.csv?raw'
 import control from '../../../notebooks/heart-disease/results/controlled_effects.csv?raw'
 import cohort from '../../../notebooks/heart-disease/datasets/combined_before_imputation.csv?raw'
 
@@ -56,9 +57,10 @@ export const compare=(m:number,sim=false)=>seeds.map(seed=>{
 })
 export const file=(name:string,text:string)=>({download:name,href:'data:text/csv;charset=utf-8,%EF%BB%BF'+encodeURIComponent(text)})
 export const allRanks=file('clinical_scores.csv',scores)
-export const allTests=file('clinical_design.csv',design)
-export const comparisons=file('noise-vs-pressure.csv',['seed,K,rho,method,noise_rank,pressure_rank,noise_above_pressure',
- ...rows.flatMap(row=>methods.map((label,i)=>{
-   const {noise,pressure}=row.m[i]
-   return [row.seed,kinds[row.k],[0,.5,.95][row.r],label,noise,pressure,Number(noise<pressure)].join(',')
- }))].join('\r\n'))
+export const controlShare=100*avg(parse(controlScores).filter(row=>row[1]==='continuous'&&row[3]==='MDI'&&row[4]==='noise').map(row=>+row[5]))
+
+const titles:Record<string,string>={
+ age:'Возраст',trestbps:'Давление',thalach:'Макс. пульс',oldpeak:'Сдвиг ST',sex:'Пол',cp:'Тип боли в груди',fbs:'Сахар натощак',restecg:'ЭКГ в покое',exang:'Стенокардия',slope:'Наклон ST',center:'Центр',proxy:'Копия пульса',noise:'Случайный шум'
+}
+export const ladder=(k:number)=>vals.filter(v=>v.seed===seeds[0]&&v.k===k&&v.r===0&&v.m===0)
+ .map(v=>({...v,title:titles[v.f]}))

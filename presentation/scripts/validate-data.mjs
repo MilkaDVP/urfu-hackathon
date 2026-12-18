@@ -66,12 +66,14 @@ check(four.trees === 36, "Four centers: 36 trees");
 // Final defence. Compute the claims independently of the React chart components.
 const csv = name => readFileSync(resolve(ROOT, "notebooks/heart-disease/results", name + ".csv"), "utf8")
   .trim().split(/\r?\n/).slice(1).map(row => row.split(","));
+const pts = JSON.parse(readFileSync(resolve(DATA, "pulsePoints.json"), "utf8"));
+check(pts.length===275 && pts.every(p=>p.length===4 && p.every(Number.isFinite)), "275 test observations for pulse scatter");
 const clinical = csv("clinical_scores");
 const design = csv("clinical_design");
 const results = csv("clinical_effects");
 const controls = csv("controlled_effects");
 const plan = JSON.parse(readFileSync(resolve(DATA, "speech.json"), "utf8"));
-check(plan.length === 12 && plan.reduce((s,x)=>s+x.budget,0)===570, "12 slides and 570 seconds");
+check(plan.length === 12 && plan.reduce((s,x)=>s+x.budget,0)===420, "12 slides and 420 seconds");
 check(new Set(plan.map(x=>x.speaker)).size===5, "Five speakers");
 check(clinical.length === 2106 && design.length === 54, "54 fits and 2,106 scores");
 check(new Set(clinical.map(row=>row.slice(0,5).join())).size===2106, "Unique feature scores");
@@ -97,6 +99,18 @@ for(const [j,m] of four.methods.entries()){
   check(String(hits)===["0,0,14","2,4,4","3,2,3"][j], m+" counts vs pressure");
   check(results.filter(([method,,k,r])=>method===m && Math.abs(+r)-Math.abs(+k)>1e-12).length===[2,5,3][j],m+" clinical contrast");
   check(controls.filter(([method,,k,r])=>method===m && Math.abs(+r)-Math.abs(+k)>1e-12).length===6,m+" control contrast");
+}
+for(let j=1;j<=3;j++){
+  const mx=mean(pts.map(p=>p[0])), my=mean(pts.map(p=>p[j]));
+  const cov=(a,b,u,v)=>mean(pts.map(p=>(p[a]-u)*(p[b]-v)));
+  const rho=cov(0,j,mx,my)/Math.sqrt(cov(0,0,mx,mx)*cov(j,j,my,my));
+  check(Math.abs(rho-Number(design[j-1][4]))<1e-6, "Scatter matches observed correlation at level "+j);
+}
+const controlNoise=csv("controlled_scores").filter(row=>row[1]==="continuous" && row[3]==="MDI" && row[4]==="noise");
+check(controlNoise.length===18 && (mean(controlNoise.map(row=>+row[5]))*100).toFixed(2)==="8.81","Control noise share on AI slide");
+for(const [feature,ranks] of [["noise",[13,11,8]],["trestbps",[8,8,11]]]){
+  const values=four.K.map(k=>+subset(String(k),0,"MDI",feature).find(row=>row[0]===design[0][0])[6]);
+  check(values.join()===ranks.join(), "Opening ranks for "+feature);
 }
 const high=design.filter(row=>+row[2]===.95);
 check(high.length===18 && high.every(row=>+row[9]>Math.max(+row[7],+row[8])), "Pair > both single columns, 18/18");

@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Синхронизация основной презентации и режима докладчика.
  * BroadcastChannel (одна машина, разные вкладки/окна) + событие storage как запасной канал.
  */
-const CHANNEL = "trust-the-rank-final18";
-const KEY = "ttr18.slide";
+const CHANNEL = "trust-the-rank-final18-7min";
+const KEY = "ttr18.7min.slide";
 export const TOTAL = SLIDES_META.length;
 
 type Msg = { type: "state"; index: number; replay: number } | { type: "hello" };

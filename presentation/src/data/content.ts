@@ -18,15 +18,15 @@ export interface SlideMeta {
 export const SLIDES_META: SlideMeta[] = speech;
 
 export const TEAM = [
-  { n: "01", name: "Дарья Челпанова", role: "Координация и структура доклада" },
-  { n: "02", name: "Герберт Шмидт", role: "Случайный лес, MDI и публикация" },
-  { n: "03", name: "Александр Агафонцев", role: "Данные четырёх центров и расчёты" },
-  { n: "04", name: "Валерия Толстикова", role: "Проверка формул важности" },
-  { n: "05", name: "Ксения Чеботарёва", role: "Интерактивные графики" },
+  { n: "01", name: "Дарья Челпанова", role: "Тимлид, координация проекта" },
+  { n: "02", name: "Герберт Шмидт", role: "Случайный лес, MDI и GitHub Pages" },
+  { n: "03", name: "Александр Агафонцев", role: "Данные четырёх центров и эксперименты" },
+  { n: "04", name: "Валерия Толстикова", role: "Проверка формул" },
+  { n: "05", name: "Ксения Чеботарёва", role: "Визуализация" },
 ];
 export const MENTOR = { name: "Дмитрий Ефимов", role: "Ментор" };
 
 export const wordCount = (m: SlideMeta) => [...m.speech, m.transition].join(" ").split(/\s+/).filter(Boolean).length;
 export const WPM = 120;
 export const estSeconds = (m: SlideMeta) => Math.round((wordCount(m) / WPM) * 60);
-export const TOTAL_BUDGET = SLIDES_META.reduce((a, s) => a + s.budget, 0); // 570 с = 9:30
+export const TOTAL_BUDGET = SLIDES_META.reduce((a, s) => a + s.budget, 0); // 420 с = 7:00

@@ -32,6 +32,7 @@ export function BoxDots({
   r = 2.5,
   spread,
   hiColor = C.stat,
+  instant = false,
 }: {
   cx: number;
   bw?: number;
@@ -44,6 +45,7 @@ export function BoxDots({
   r?: number;
   spread?: number;
   hiColor?: string;
+  instant?: boolean;
 }) {
   const b = boxStats(vals);
   const top = Math.min(y(b.q1), y(b.q3));
@@ -51,7 +53,7 @@ export function BoxDots({
   const sp = spread ?? bw * 0.5;
   const tr = "cy 0.9s cubic-bezier(.22,1,.36,1), opacity .5s, r .4s";
   return (
-    <motion.g initial={{ opacity: 0 }} animate={{ opacity: dim }} transition={{ duration: 0.6, delay }}>
+    <motion.g initial={instant?false:{ opacity: 0 }} animate={{ opacity: dim }} transition={{ duration: 0.6, delay }}>
       <motion.line
         x1={cx}
         x2={cx}
@@ -70,7 +72,7 @@ export function BoxDots({
         stroke={color}
         strokeWidth={1.5}
         rx={2}
-        initial={{ y: y(b.med), height: 0 }}
+        initial={instant?false:{ y: y(b.med), height: 0 }}
         animate={{ y: top, height: h }}
         transition={{ duration: 0.9, delay, ease }}
       />

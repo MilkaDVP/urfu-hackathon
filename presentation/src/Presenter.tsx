@@ -7,7 +7,7 @@ const mmss = (s: number) => {
   const a = Math.abs(Math.round(s));
   return `${s < 0 ? "−" : ""}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
 };
-const KEY = "ttr18.timer";
+const KEY = "ttr18.7min.timer";
 interface T { running: boolean; acc: number; since: number; slideAcc: number[]; slideSince: number; slide: number }
 const load = (): T => {
   try {
@@ -62,7 +62,7 @@ export default function Presenter() {
   const slideOver = slideElapsed > m.budget;
   const totalOver = elapsed > TOTAL_BUDGET;
   const hardOver = elapsed > LIMIT;
-  const warn = hardOver ? "ЛИМИТ 10:00 ПРЕВЫШЕН" : totalOver ? "Превышено целевое время 9:30" : elapsed > cum ? `Отставание от плана: ${mmss(elapsed - cum)}` : slideOver ? "Слайд дольше плана — переходите дальше" : "";
+  const warn = hardOver ? "ЛИМИТ 10:00 ПРЕВЫШЕН" : totalOver ? "Превышено целевое время 7:00" : elapsed > cum ? `Отставание от плана: ${mmss(elapsed - cum)}` : slideOver ? "Слайд дольше плана — переходите дальше" : "";
 
   const startStop = () => {
     const n = { ...t };
@@ -115,10 +115,10 @@ export default function Presenter() {
             <div style={lbl}>Общий таймер</div>
             <div style={{ fontFamily: "var(--font-mono)", fontSize: 64, lineHeight: 1.1, color: totalOver ? "#E59B85" : "#F1EEE8" }}>{mmss(elapsed)}</div>
             <div style={{ fontFamily: "var(--font-mono)", fontSize: 18, color: "#B5B2AC" }}>
-              осталось до 9:30 → <span style={{ color: totalOver ? "#E59B85" : "#A8C6B0" }}>{mmss(TOTAL_BUDGET - elapsed)}</span>
+              до цели 7:00 <span style={{ color: totalOver ? "#E59B85" : "#A8C6B0" }}>{mmss(TOTAL_BUDGET - elapsed)}</span>
             </div>
             <div style={{ height: 6, background: "#33393d", borderRadius: 3, marginTop: 12, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${Math.min(100, (elapsed / LIMIT) * 100)}%`, background: totalOver ? "#E59B85" : "#E8D4A8" }} />
+              <div style={{ height: "100%", width: `${Math.min(100, (elapsed / TOTAL_BUDGET) * 100)}%`, background: totalOver ? "#E59B85" : "#E8D4A8" }} />
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
               <button onClick={startStop} className="hudbtn" style={{ fontSize: 18, padding: "8px 18px" }}>{t.running ? "Пауза" : elapsed ? "Продолжить" : "Старт"}</button>
@@ -157,7 +157,7 @@ export default function Presenter() {
           </div>
 
           <div style={box}>
-            <div style={lbl}>План · 9:30</div>
+            <div style={lbl}>План · 7:00</div>
             {SLIDES_META.map((s, i) => (
               <div key={s.n} onClick={() => go(i)} style={{ display: "grid", gridTemplateColumns: "28px 1fr 60px 60px", gap: 6, padding: "5px 0", cursor: "pointer", fontSize: 16, color: i === index ? "#E8D4A8" : "#B5B2AC", borderTop: i ? "1px solid #33393d" : "none", fontFamily: "var(--font-mono)" }}>
                 <span>{s.n}</span>
