@@ -9,7 +9,7 @@ const CHANNEL = "trust-the-rank-final18-7min";
 const KEY = "ttr18.7min.slide";
 export const TOTAL = SLIDES_META.length;
 
-type Msg = { type: "state"; index: number; replay: number } | { type: "hello" };
+type Msg = { type: "state" | "initial"; index: number; replay: number } | { type: "hello" };
 
 export function useSyncedDeck() {
   const [index, setIndex] = useState(() => {
@@ -22,6 +22,8 @@ export function useSyncedDeck() {
   const bc = useRef<BroadcastChannel | null>(null);
   const idx = useRef(index);
   const rep = useRef(0);
+  // Once this window has moved, a late reply to its opening handshake is stale.
+  const navigated = useRef(false);
   idx.current = index;
 
   useEffect(() => {
@@ -29,8 +31,12 @@ export function useSyncedDeck() {
     bc.current = ch;
     const apply = (m: Msg) => {
       if (m.type === "hello") {
-        ch?.postMessage({ type: "state", index: idx.current, replay: rep.current } satisfies Msg);
-      } else if (m.type === "state") {
+        if (!location.hash.startsWith("#/presenter")) {
+          ch?.postMessage({ type: "initial", index: idx.current, replay: rep.current } satisfies Msg);
+        }
+      } else {
+        if (m.type === "initial" && (navigated.current || !location.hash.startsWith("#/presenter"))) return;
+        if (m.type === "state") navigated.current = true;
         if (m.index !== idx.current) {
           setDir(m.index > idx.current ? 1 : -1);
           setIndex(m.index);
@@ -43,7 +49,7 @@ export function useSyncedDeck() {
     };
     if (ch) ch.onmessage = (e) => apply(e.data as Msg);
     const onStorage = (e: StorageEvent) => {
-      if (e.key === KEY && e.newValue != null) apply({ type: "state", index: Number(e.newValue), replay: rep.current });
+      if (e.key === KEY && e.newValue != null && e.newValue === localStorage.getItem(KEY)) apply({ type: "state", index: Number(e.newValue), replay: rep.current });
     };
     window.addEventListener("storage", onStorage);
     if (location.hash.startsWith("#/presenter")) ch?.postMessage({ type: "hello" } satisfies Msg);
@@ -70,6 +76,7 @@ export function useSyncedDeck() {
   const go = useCallback((next: number) => {
     const n = Math.max(0, Math.min(TOTAL - 1, next));
     if (n === idx.current) return;
+    navigated.current = true;
     setDir(n > idx.current ? 1 : -1);
     setIndex(n);
     idx.current = n;
@@ -78,6 +85,7 @@ export function useSyncedDeck() {
   }, []);
 
   const doReplay = useCallback(() => {
+    navigated.current = true;
     rep.current += 1;
     setReplay(rep.current);
     bc.current?.postMessage({ type: "state", index: idx.current, replay: rep.current } satisfies Msg);
