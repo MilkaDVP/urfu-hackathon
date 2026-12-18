@@ -7,7 +7,7 @@ const mmss = (s: number) => {
   const a = Math.abs(Math.round(s));
   return `${s < 0 ? "−" : ""}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
 };
-const KEY = "ttr.timer";
+const KEY = "ttr18.timer";
 interface T { running: boolean; acc: number; since: number; slideAcc: number[]; slideSince: number; slide: number }
 const load = (): T => {
   try {
@@ -53,6 +53,7 @@ export default function Presenter() {
 
   const elapsed = t.acc + (t.running ? (now - t.since) / 1000 : 0);
   const slideElapsed = t.slideAcc[index] + (t.running ? (now - t.slideSince) / 1000 : 0);
+  useEffect(()=>{document.querySelector(".speaker")?.scrollTo(0,0)},[index]);
   const m = SLIDES_META[index];
   const next = SLIDES_META[index + 1];
   const cum = SLIDES_META.slice(0, index + 1).reduce((a, s) => a + s.budget, 0);
@@ -81,54 +82,31 @@ export default function Presenter() {
   const reset = () => save({ running: false, acc: 0, since: 0, slideAcc: Array(TOTAL).fill(0), slideSince: 0, slide: index });
   void behind;
 
-  const box: React.CSSProperties = { background: "#202428", border: "1px solid #41474A", borderRadius: 12, padding: "18px 22px" };
-  const lbl: React.CSSProperties = { fontFamily: "var(--font-mono)", fontSize: 13, letterSpacing: "0.14em", textTransform: "uppercase", color: "#B5B2AC" };
+  const box: React.CSSProperties = { background: "#202428", border: "1px solid #41474A", borderRadius: 10, padding: "14px 18px" };
+  const lbl: React.CSSProperties = { fontFamily: "var(--font-mono)", fontSize: 13, letterSpacing: "0.08em", textTransform: "uppercase", color: "#B5B2AC" };
 
   return (
-    <div style={{ position: "fixed", inset: 0, overflow: "auto", background: "#171A1D", color: "#F1EEE8", padding: 28, fontFamily: "var(--font-body)" }}>
-      <div style={{ maxWidth: 1500, margin: "0 auto", display: "grid", gridTemplateColumns: "minmax(0,1fr) 400px", gap: 22 }}>
-        {/* левая: текущий слайд */}
-        <div style={{ display: "grid", gap: 18, alignContent: "start" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 18, flexWrap: "wrap" }}>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: 54, color: "#E8D4A8", lineHeight: 1 }}>{String(m.n).padStart(2, "0")}<span style={{ fontSize: 24, color: "#B5B2AC" }}> / 08</span></span>
+    <div className="speaker" style={{ position: "fixed", inset: 0, overflow: "auto", background: "#171A1D", color: "#F1EEE8", padding: 20, fontFamily: "var(--font-body)" }}>
+      <div className="speakerLayout">
+        <div style={{ display: "grid", gap: 14, alignContent: "start" }} key={index}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: 46, color: "#E8D4A8", lineHeight: 1 }}>{String(m.n).padStart(2, "0")}<span style={{ fontSize: 20, color: "#8d8b86" }}> / {TOTAL}</span></span>
             <div>
-              <div style={lbl}>{m.section}</div>
-              <div style={{ fontFamily: "var(--font-head)", fontSize: 32, fontWeight: 650 }}>{m.short}</div>
+              <div style={lbl}>{m.speaker} · {m.section}</div>
+              <div style={{ fontFamily: "var(--font-head)", fontSize: 30, fontWeight: 650 }}>{m.short}</div>
             </div>
-            <span style={{ marginLeft: "auto", ...lbl }}>План слайда {mmss(m.budget)} · речь ≈ {mmss(estSeconds(m))} ({wordCount(m)} слов)</span>
+            <span style={{ marginLeft: "auto", ...lbl }}>План {mmss(m.budget)} · речь ≈ {mmss(estSeconds(m))} <br/>{wordCount(m)} слов</span>
           </div>
-
-          <div style={{ ...box, borderColor: "rgba(232,212,168,0.4)" }}>
-            <div style={{ ...lbl, color: "#E8D4A8" }}>Ключевой тезис</div>
-            <div style={{ fontFamily: "var(--font-head)", fontSize: 30, fontWeight: 650, marginTop: 6, lineHeight: 1.2 }}>{m.message}</div>
+          <div style={{ ...box, borderColor: "#3d5d51", color: "#b5ddce", fontSize: 18, lineHeight: 1.32 }}>{m.hint}</div>
+          <div className="speechText" style={box}>
+            {m.speech.map((p,i)=><p key={i}>{p}</p>)}
+            <p style={{color:"#d5c6fd"}}>{m.transition}</p>
           </div>
-
-          <div style={box}>
-            <div style={lbl}>Текст выступления</div>
-            {m.speech.map((p, i) => (
-              <p key={i} style={{ fontSize: 26, lineHeight: 1.45, margin: "12px 0 0" }}>{p}</p>
-            ))}
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
-            <div style={box}>
-              <div style={{ ...lbl, color: "#A8C6B0" }}>Что показать на экране</div>
-              <div style={{ fontSize: 20, lineHeight: 1.4, marginTop: 6 }}>{m.hint}</div>
-            </div>
-            <div style={box}>
-              <div style={{ ...lbl, color: "#B6A9D6" }}>Переход к следующему</div>
-              <div style={{ fontSize: 20, lineHeight: 1.4, marginTop: 6 }}>«{m.transition}»</div>
-            </div>
-          </div>
-
-          {m.notes && (
-            <div style={box}>
-              <div style={lbl}>Для специалистов · источники и проверка</div>
-              {m.notes.map((n, i) => (
-                <p key={i} style={{ fontSize: 16, lineHeight: 1.45, color: "#B5B2AC", margin: "8px 0 0" }}>{n}</p>
-              ))}
-            </div>
-          )}
+          <details style={box}>
+            <summary style={{...lbl,cursor:"pointer"}}>Главная мысль, источники и ответы жюри</summary>
+            <p style={{fontWeight:650,marginTop:12}}>{m.message}</p>
+            {m.notes?.map((n,i)=><p key={i} style={{fontSize:17,lineHeight:1.45,color:"#c4cecc",margin:"8px 0 0",overflowWrap:"anywhere"}}>{n}</p>)}
+          </details>
         </div>
 
         {/* правая: таймеры, навигация */}
@@ -164,7 +142,7 @@ export default function Presenter() {
             <div style={lbl}>Следующий экран</div>
             {next ? (
               <>
-                <div style={{ fontFamily: "var(--font-head)", fontSize: 24, fontWeight: 650, marginTop: 6 }}>{String(next.n).padStart(2, "0")} · {next.short}</div>
+                <div style={{ fontFamily: "var(--font-head)", fontSize: 24, fontWeight: 650, marginTop: 6 }}>{String(next.n).padStart(2, "0")} · {next.speaker} · {next.short}</div>
                 <div style={{ fontSize: 17, color: "#B5B2AC", marginTop: 4 }}>{next.message}</div>
               </>
             ) : (
@@ -193,7 +171,7 @@ export default function Presenter() {
             </div>
           </div>
           <div style={{ fontSize: 14, color: "#8d8b86", lineHeight: 1.4 }}>
-            Стрелки ← → переключают слайды в обеих вкладках. Основной экран: открыть без #/presenter. Скорость речи для оценки: 140 слов/мин.
+            Стрелки ← → переключают слайды в обеих вкладках. Основной экран: открыть без #/presenter. Скорость речи для оценки: 120 слов/мин.
           </div>
         </div>
       </div>

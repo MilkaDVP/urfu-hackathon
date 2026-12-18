@@ -1,19 +1,21 @@
+import { SLIDES_META } from "../data/content";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Синхронизация основной презентации и режима докладчика.
  * BroadcastChannel (одна машина, разные вкладки/окна) + событие storage как запасной канал.
  */
-const CHANNEL = "trust-the-rank-v1";
-const KEY = "ttr.slide";
-export const TOTAL = 8;
+const CHANNEL = "trust-the-rank-final18";
+const KEY = "ttr18.slide";
+export const TOTAL = SLIDES_META.length;
 
 type Msg = { type: "state"; index: number; replay: number } | { type: "hello" };
 
 export function useSyncedDeck() {
   const [index, setIndex] = useState(() => {
-    const v = Number(localStorage.getItem(KEY));
-    return Number.isFinite(v) && v >= 0 && v < TOTAL ? v : 0;
+    const v = location.hash.startsWith("#/presenter")
+      ? Number(localStorage.getItem(KEY)) : Number(location.hash.slice(1)) - 1;
+    return Number.isInteger(v) && v >= 0 && v < TOTAL ? v : 0;
   });
   const [replay, setReplay] = useState(0);
   const [dir, setDir] = useState(1);
@@ -44,13 +46,27 @@ export function useSyncedDeck() {
       if (e.key === KEY && e.newValue != null) apply({ type: "state", index: Number(e.newValue), replay: rep.current });
     };
     window.addEventListener("storage", onStorage);
-    ch?.postMessage({ type: "hello" } satisfies Msg);
+    if (location.hash.startsWith("#/presenter")) ch?.postMessage({ type: "hello" } satisfies Msg);
+    else ch?.postMessage({type:"state", index:idx.current, replay:rep.current} satisfies Msg);
     return () => {
       ch?.close();
       window.removeEventListener("storage", onStorage);
     };
   }, []);
 
+  useEffect(()=>{
+    if (location.hash.startsWith("#/presenter")) return;
+    if (location.hash !== "#"+(index+1)) history.replaceState(null,"","#"+(index+1));
+    localStorage.setItem(KEY,String(index));
+  },[index]);
+  useEffect(()=>{
+    const jump=()=>{
+      const i=Number(location.hash.slice(1))-1;
+      if (Number.isInteger(i)&&i>=0&&i<TOTAL) setIndex(i);
+    };
+    window.addEventListener("hashchange",jump);
+    return ()=>window.removeEventListener("hashchange",jump);
+  },[]);
   const go = useCallback((next: number) => {
     const n = Math.max(0, Math.min(TOTAL - 1, next));
     if (n === idx.current) return;

@@ -48,7 +48,8 @@ jobs:
           path: presentation/dist
 
   deploy:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    # Pages publishes the gh-pages branch. Keep artifact deployment opt-in.
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     environment:
