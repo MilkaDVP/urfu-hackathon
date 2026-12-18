@@ -48,9 +48,9 @@ function Title(){
 function Data(){
  return <div className="split dataPage">
    <div><h2>Какой показатель оставить в модели?</h2>
-   <p>В модели прогноза болезни сердца пульс оказался внизу рейтинга. Можно ли его исключить?</p>
+   <p>Команда выбирает данные для прогноза болезни сердца. Пульс внизу рейтинга. Можно ли исключить его из модели?</p>
    <p className="accent">Возможно, другой показатель уже даёт модели ту же информацию.</p></div>
-   <div><div className="over"><a {...ext} href="https://doi.org/10.24432/C52P4X">Данные кейса · UCI Heart Disease ↗</a></div>
+   <div><div className="over"><a {...ext} href="https://doi.org/10.24432/C52P4X">Набор данных UCI Heart Disease ↗</a></div>
    <div className="magnitude mint">{n} <small>обследований</small></div>
    <div className="centers">{centers.map(c=><div key={c.label}><span>{c.label}</span><div className="rail"><i style={{width:100*c.n/centers[0].n+'%'}}/></div><b>{c.n}</b></div>)}</div>
    <div className="subtle">Отслеживаем максимальный пульс при нагрузке.</div></div>
